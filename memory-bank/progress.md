@@ -1,0 +1,82 @@
+# Progress — Company Profile
+
+> Terakhir diperbarui: 2026-11-29. Legenda status: lihat `projectbrief.md`.
+> Dokumen ini **mendistilasi** `Memory.md` (427 baris), bukan menyalinnya; `Memory.md` tidak diubah.
+
+## 1. Fase Pengembangan Sebelumnya (pra Memory Bank)
+
+Status per tahap didukung heading `SELESAI` di `Task/TASK2.MD`/`Task/TASK3.MD` dan narasi `Memory.md`. `[existing]` — kecuali angka test, yang bersifat `[unverified]` (historis).
+
+| Tahap | Cakupan | Status |
+|---|---|---|
+| TAHAP 1 | Home contents dinamis: migration, model `HomeContent`, seeder 16 row, admin edit (semula Breeze), beranda publik + fallback | SELESAI |
+| TAHAP 2 | Branding & UX publik: background + scrim, panel kaca, logo navbar, preloader vanilla JS, video YouTube, navbar 6 menu + hamburger, font Figtree (`x-font-links`), design tokens tipografi, build/test final | SELESAI (42 test / 155 assertions saat itu) |
+| TAHAP 3 STEP 0–1 | Branch `feat-blog`; dependency Filament/SEO/sitemap/feed/sanitizer; panel `cms` `/admin/cms` | SELESAI |
+| TAHAP 3 STEP 2 | `users.is_admin`, `posts`, `categories`, enum `PostStatus`, model + observer, factory + seeder idempotent | SELESAI |
+| TAHAP 3 STEP 3 | `PostResource` (4 tab), `CategoryResource` + `CategoryPolicy`, widget, integrasi nav Breeze (kini historis — Breeze dihapus) | SELESAI |
+| TAHAP 3 STEP 4 | Shell publik `x-public-layout`, `BlogController` + view blog, preview signed, `post-card` | SELESAI |
+| TAHAP 3 revisi upload | `ImageOptimizer` WebP fixed-size saat upload, fix state gambar hilang, URL storage relatif, breadcrumb kategori, fix label FilePond | SELESAI |
+| TAHAP 3 STEP 5 | SEO: `HasSEO` + JSON-LD, `sitemap.xml`, RSS + alternate, 301 slug redirect | SELESAI |
+| TAHAP 3 STEP 6 | Konsolidasi admin ke Filament: `ManageHomeContent`, hapus Breeze, redirect `/login` & `/dashboard`, commit `0d48c10` | SELESAI (68 test / 279 assertions saat itu) |
+
+Evolusi jumlah test `[unverified]` (historis): 28 → 34 → 37 → 41 → 42 → 45 → 53 → 60 → 68 → 75 → 79 → 80 → 93 → **68** (93 dikurangi 35 test Breeze, ditambah 6 test Filament Home Content). Merge `develop` belum dilakukan.
+
+## 2. Fase A — Home Content Management (dimulai 2026-11-29)
+
+Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C Navigation, terjemahan dummy, halaman detail di luar scope). Setiap STEP berhenti menunggu persetujuan.
+
+- **STEP 1 — Seeder additive** (2026-11-29): `HomeContentSeeder` beralih dari `updateOrCreate` ke `firstOrCreate` — re-run hanya menambah row yang belum ada (`section_key` absen), tidak pernah menimpa konten hasil edit admin. Trade-off: perbaikan teks dummy di kode seeder hanya berlaku untuk instalasi fresh. `[existing]`
+- Test regresi baru `test_reseeding_does_not_overwrite_admin_edited_content` (ubah `content_value` + `group`, seed ulang, keduanya dipertahankan, count tetap 16); test idempotensi existing dipertahankan tanpa perubahan. `[existing]`
+- Verifikasi 2026-11-29: `HomeContentSeederTest` **3 test / 8 assertions lulus**; full suite **69 tests / 281 assertions lulus** (baseline 68/279 → +1 test); `vendor/bin/pint --dirty --format agent` **lulus**. Git diff: 2 file, +27/−1, tanpa file lain di luar scope. `[existing]`
+- **STEP 2 — 8 key section summary** (2026-11-29): `HomeContentSeeder` menambah 8 row section summary — `clients_title`/`clients_text`, `projects_title`/`projects_text`, `blog_title`/`blog_text`, `faq_title`/`faq_text` (group `clients`/`projects`/`blog`/`faq`) — nilai dummy = fallback existing `home.blade.php`. Keputusan pengguna: `blog_title` = `Blog` (bukan `Blog & Insight`) — beranda tetap identik; dampak diterima: judul blog index (H1 + meta title) berubah "Blog & Insight" → "Blog" karena `BlogController::index` ikut membaca key ini. Total seeder 16 → 24 row. `[existing]`
+- Test STEP 2: 4 count assertion 16 → 24 (3 di `HomeContentSeederTest`, 1 di `FilamentHomeContentTest` baris 101) + test baru `test_section_summary_rows_are_seeded_with_public_fallback_values` (8 mapping key → group → nilai persis). Test idempotensi STEP 1 dipertahankan tanpa pelemahan. `[existing]`
+- Verifikasi 2026-11-29 (STEP 2): `HomeContentSeederTest` **4 test / 18 assertions**, `FilamentHomeContentTest` **6/30**, `HomeControllerTest` **5/35** lulus; full suite **70 tests / 291 assertions lulus** (baseline 69/281 → +1 test, +10 assertion); `vendor/bin/pint --dirty --format agent` **lulus**. MariaDB dev **tidak di-seed** (tetap 16 row, batasan pengguna); tanpa commit; tanpa file di luar 3 file plan + memory bank. `[existing]`
+- **Commit `2aa3e26`** (2026-11-29): `feat(cms): seed section summaries, make reseeding additive` — memuat STEP 1+2 (3 file, +130/−4); staging diverifikasi sebelum commit; **belum di-push** (`origin/feat-blog` tetap `0d48c10`). `[existing]`
+
+## 3. Verifikasi Terkini [existing] (snapshot 2026-11-28 & 2026-11-29)
+
+- `php artisan test --compact` → **70 tests / 291 assertions lulus** — snapshot titik waktu pada `feat-blog` @ `2aa3e26` (verifikasi 2026-11-29; bukan klaim selalu hijau). Snapshot sebelumnya: 68/279 @ `0d48c10` (2026-11-28).
+- `route:list --except-vendor` → 15 route sesuai desain (tanpa route Breeze).
+- Schema MariaDB dibaca via Boost — konsisten dengan migrasi.
+- `origin/feat-blog` = `0d48c10`; lokal `feat-blog` = `2aa3e26` — 1 commit di depan, push pending. (Per 2026-11-28 branch sudah di-push hingga `0d48c10`; berbeda dari catatan `Memory.md` 2026-11-25.)
+- `vite.config.js`/`postcss.config.js` → build Tailwind lewat PostCSS; `@tailwindcss/vite` tak terpakai.
+
+## 4. Known Limitations (distilasi)
+
+- Halaman detail 5 menu belum ada — anchor `#…` + TODO `route()`. `[planned]`
+- Logo `images/logo.webp` tanpa alpha (latar `#f7f7f7`). `[unverified]` (historis)
+- Seeder post tanpa file gambar → kartu memakai placeholder gradasi. `[unverified]` (historis)
+- Upload dibatalkan bisa meninggalkan file orphan di `posts/`/`posts/og/`; belum ada pembersih. `[unverified]` (historis)
+- `ImageOptimizer` (GD): guard 30 MP; gambar kecil **di-upscale** ke fixed-size (1600×900 / 1200×630). `[existing]` (diverifikasi 2026-11-28)
+- Sanitizer membuang atribut non-whitelist (`class`, `style`) — styling khusus editor tidak lolos. `[unverified]` (historis)
+- `reading_time` berbasis `Str::wordCount` (ASCII-oriented); konten non-Latin bisa undercount. `[unverified]` (historis)
+- Preview signed URL permanen (tanpa expiry); ganti `temporarySignedRoute()` bila perlu batas waktu. `[unverified]` (historis)
+- Pagination blog memakai style bawaan Laravel. `[unverified]` (historis)
+- Re-run `PostSeeder` mengembalikan konten dummy — bukan mekanisme update admin. `[unverified]` (historis). `HomeContentSeeder` tidak lagi berlaku demikian sejak Fase A STEP 1 (additive `firstOrCreate`, 2026-11-29). `[existing]`
+- Fallback `'Blog & Insight'` di `BlogController::index` tidak lagi terpakai selama row `blog_title` ada (Fase A STEP 2; nilai seeder `Blog` per keputusan pengguna) — judul blog index/meta title kini mengikuti DB dan diubah via CMS. `[existing]`
+- Akun seeder dummy wajib diganti sebelum staging/production (kredensial tidak dicatat di Memory Bank). `[unverified]` (historis)
+- Reset password memakai notification Filament → butuh konfigurasi mail valid di production. `[unverified]` (historis)
+- `APP_URL` harus benar di production untuk OG image/sitemap absolut. `[unverified]` (historis)
+- Fix FilePond memakai CSS `:has()` — butuh browser modern. `[unverified]` (historis)
+- Test suite lulus = snapshot terbaru 2026-11-29 (70/291 @ `2aa3e26`); snapshot 2026-11-28 (68/279) historis — bukan jaminan status berkelanjutan. `[existing]`
+
+## 5. Planned & Pending
+
+- `[planned]` **CMS expanded** — Clients, Projects, FAQ, YouTube ID, Navigation (keputusan pengguna 2026-11-28; belum ada implementasi di repo).
+- `[planned]` **Fase A STEP 3–4** — `hero_video_id` end-to-end + validasi TextInput, preview admin (opsional); menunggu persetujuan pengguna.
+- `[planned]` Halaman detail Services / Our Clients / Projects / About Us / FAQ.
+- `[planned]` Merge `feat-blog` → `develop` (`--no-ff`, menunggu konfirmasi pengguna).
+- `[pending-decision]` `composer remove laravel/breeze`.
+- `[pending-decision]` Kolom `sort_order` kartu layanan.
+- `[pending-decision]` Panel/landing terpisah untuk user non-admin.
+- `[unverified]` Verifikasi HTTP live historis (mis. `GET /` 200, embed YouTube) tidak diulang sesi ini; hanya dicek via test suite.
+
+## 6. Catatan Fase Setup Memory Bank (2026-11-28)
+
+- Investigasi project + pembuatan `memory-bank/` (6 file). Tanpa perubahan source/config/dependency/database; `Memory.md` dan `.gitignore` tidak disentuh; tidak ada commit/merge.
+- Fase ini dipisahkan dari fase pengembangan TAHAP 1–3 agar riwayat tidak bercampur.
+
+## 7. Sumber Informasi
+
+- `Memory.md` (distilasi, ditandai `[unverified]` bila historis), heading status `Task/TASK2.MD`/`Task/TASK3.MD`.
+- Verifikasi 2026-11-28: `php artisan test`, `route:list`, Boost schema, `composer show`, `git status/log`, grep source.
