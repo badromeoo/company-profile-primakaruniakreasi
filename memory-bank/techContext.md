@@ -1,6 +1,6 @@
 # Tech Context — Company Profile
 
-> Terakhir diperbarui: 2026-11-29. Legenda status: lihat `projectbrief.md`.
+> Terakhir diperbarui: 2026-12-27. Legenda status: lihat `projectbrief.md`.
 
 ## 1. Runtime & Dependency PHP [existing] (diverifikasi `composer show --direct` 2026-11-28)
 
@@ -24,7 +24,7 @@ Catatan versi `[unverified]` (historis): `symfony/html-sanitizer` dipin `^7.4` a
 ## 2. Frontend & Build [existing]
 
 - `vite.config.js`: `laravel-vite-plugin`, input `resources/css/app.css` + `resources/js/app.js`, `refresh: true`.
-- CSS: **Tailwind via PostCSS** (`postcss.config.js`: `tailwindcss` + `autoprefixer`) dengan `tailwind.config.js` (gaya Tailwind 3). `package.json` juga mencantumkan `@tailwindcss/vite ^4.0.0`, tetapi plugin itu **tidak direferensikan** di `vite.config.js` — build berjalan lewat PostCSS. (Dua paket Tailwind di devDependencies = fakta repo; pembersihannya bisa diajukan sebagai `[pending-decision]` bila dianggap perlu.)
+- CSS: **Tailwind via PostCSS** (`postcss.config.js`: `tailwindcss` + `autoprefixer`) dengan `tailwind.config.js` (gaya Tailwind 3) — `darkMode: 'class'` sejak 2026-11-29 (publik light-only; detail di `systemPatterns.md` §5). `package.json` juga mencantumkan `@tailwindcss/vite ^4.0.0`, tetapi plugin itu **tidak direferensikan** di `vite.config.js` — build berjalan lewat PostCSS. (Dua paket Tailwind di devDependencies = fakta repo; pembersihannya bisa diajukan sebagai `[pending-decision]` bila dianggap perlu.)
 - Script npm: `build` = `vite build`; `dev` = `vite`. Output: `public/build/` (+ manifest).
 - Font eksternal: **fonts.bunny.net** — Figtree 400/500/600/700 via `components/font-links.blade.php` (satu-satunya lokasi tag font). Tidak ada `fonts.googleapis.com` di komponen tersebut. `[existing]` (diverifikasi 2026-11-28)
 - Aset Filament (`public/css|fonts|js/filament`) di-gitignore; `composer.json` `post-autoload-dump` menjalankan `filament:upgrade` → **deploy wajib** menjalankannya. `[existing]` untuk isi `composer.json`/`.gitignore`; konsekuensi deploy: `[assumption]` (inferensi dari konfigurasi, tidak diuji di sesi ini).
@@ -41,7 +41,7 @@ Catatan versi `[unverified]` (historis): `symfony/html-sanitizer` dipin `^7.4` a
 - PHPUnit 12.5 (bukan Pest); jalankan `php artisan test --compact` atau `vendor/bin/phpunit`.
 - `phpunit.xml`: `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`, session/cache/mail/queue `array`, `BCRYPT_ROUNDS=4` — test **tidak menyentuh MariaDB dev**. `[existing]` (diverifikasi 2026-11-28)
 - Trait `LazilyRefreshDatabase` untuk test seeder. `[unverified]` (historis)
-- Snapshot terakhir: **70 tests / 291 assertions lulus (verifikasi 2026-11-29)** — titik waktu pada `feat-blog` @ `2aa3e26`; bukan jaminan berkelanjutan. Snapshot sebelumnya: 68/279 @ `0d48c10` (2026-11-28).
+- Snapshot terakhir: **76 tests / 332 assertions lulus** — verifikasi 2026-12-27 pada working tree `feat-blog` @ `1a11ec9` + dark mode removal + validasi post/optimasi gambar yang belum commit; Pint dan `npm run build` juga lulus. Snapshot sebelumnya: 70/291 (2026-11-29), 68/279 (2026-11-28); bukan jaminan status berkelanjutan. HTTP live 2026-12-27 tidak terverifikasi karena MariaDB lokal dan server `localhost:8000` tidak aktif.
 
 ## 5. Perintah & Tooling [existing]
 
@@ -59,7 +59,7 @@ Catatan versi `[unverified]` (historis): `symfony/html-sanitizer` dipin `^7.4` a
 
 ## 7. Git & Environment Agent [existing] (diverifikasi 2026-11-28)
 
-- Lokal `feat-blog` = `2aa3e26`; `origin/feat-blog` = `0d48c10` (1 commit di depan, push pending); 11 commit di depan `origin/develop`; branch lain: `develop`, `main`, `origin/main`.
+- Lokal `feat-blog` = `1a11ec9`; `origin/feat-blog` = `1a11ec9` (**sinkron** — `2aa3e26` & `1a11ec9` sudah di-push); 12 commit di depan `origin/develop`; branch lain: `develop`, `main`, `origin/main`.
 - Remote `origin`: GitHub `badromeoo/company-profile-primakaruniakreasi`.
 - Konvensi commit branch ini: `feat(blog): …`, `fix(blog): …`, `refactor(admin): …`.
 - File tooling agent: `AGENTS.md`/`CLAUDE.md` (isi guidelines identik), `.mcp.json`, `boost.json`, `opencode.json`, `.ai/rules/` (8 rule path-scoped), `.clinerules/`, `memory-bank/` — tiga direktori terakhir masuk repository via commit `chore(docs)` (2026-11-29).

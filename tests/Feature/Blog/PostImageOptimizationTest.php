@@ -60,6 +60,20 @@ class PostImageOptimizationTest extends TestCase
         $this->assertSame($bytes, Storage::disk('public')->get('posts/fixed.webp'));
     }
 
+    public function test_optimizer_recompresses_oversized_fixed_webp_images_to_300_kb(): void
+    {
+        Storage::fake('public');
+        $this->storeDetailedWebp('posts/fixed.webp', 1600, 900);
+        $originalSize = strlen(Storage::disk('public')->get('posts/fixed.webp'));
+        $this->assertGreaterThan(300 * 1024, $originalSize);
+
+        $newPath = $this->optimizer()->toWebpFixed('public', 'posts/fixed.webp', 1600, 900);
+
+        $this->assertSame('posts/fixed.webp', $newPath);
+        $this->assertLessThanOrEqual(300 * 1024, strlen(Storage::disk('public')->get('posts/fixed.webp')));
+        $this->assertImageSize('posts/fixed.webp', 1600, 900);
+    }
+
     public function test_optimizer_leaves_missing_or_invalid_images_untouched(): void
     {
         Storage::fake('public');
@@ -117,6 +131,30 @@ class PostImageOptimizationTest extends TestCase
 
         ob_start();
         imagejpeg($image, null, 90);
+        $bytes = ob_get_clean();
+        imagedestroy($image);
+
+        Storage::disk('public')->put($path, $bytes);
+    }
+
+    private function storeDetailedWebp(string $path, int $width, int $height): void
+    {
+        $image = imagecreatetruecolor($width, $height);
+
+        for ($y = 0; $y < $height; $y += 4) {
+            for ($x = 0; $x < $width; $x += 4) {
+                $color = imagecolorallocate(
+                    $image,
+                    ($x * 37 + $y * 17) % 256,
+                    ($x * 19 + $y * 29) % 256,
+                    ($x * 11 + $y * 43) % 256,
+                );
+                imagefilledrectangle($image, $x, $y, $x + 3, $y + 3, $color);
+            }
+        }
+
+        ob_start();
+        imagewebp($image, null, 100);
         $bytes = ob_get_clean();
         imagedestroy($image);
 

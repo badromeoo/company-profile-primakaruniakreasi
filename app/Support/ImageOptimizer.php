@@ -11,6 +11,8 @@ class ImageOptimizer
 {
     private const QUALITY = 82;
 
+    private const MAX_FILE_SIZE = 300 * 1024;
+
     /**
      * Maximum number of pixels accepted before resizing, to keep GD memory usage bounded.
      */
@@ -65,7 +67,10 @@ class ImageOptimizer
                 return null;
             }
 
-            if (Str::endsWith(Str::lower($path), '.webp') && $sourceWidth === $width && $sourceHeight === $height) {
+            if (Str::endsWith(Str::lower($path), '.webp')
+                && $sourceWidth === $width
+                && $sourceHeight === $height
+                && strlen($bytes) <= self::MAX_FILE_SIZE) {
                 return null;
             }
 
@@ -190,7 +195,43 @@ class ImageOptimizer
         return $resized;
     }
 
+    /**
+     * Use the highest quality that fits the file-size target whenever possible.
+     */
     private function encodeWebp(GdImage $image, int $quality): ?string
+    {
+        $encoded = $this->encodeWebpAtQuality($image, $quality);
+
+        if ($encoded === null || strlen($encoded) <= self::MAX_FILE_SIZE) {
+            return $encoded;
+        }
+
+        $smallest = $this->encodeWebpAtQuality($image, 0);
+
+        if ($smallest === null || strlen($smallest) > self::MAX_FILE_SIZE) {
+            return $smallest;
+        }
+
+        $best = $smallest;
+        $low = 1;
+        $high = $quality - 1;
+
+        while ($low <= $high) {
+            $currentQuality = intdiv($low + $high, 2);
+            $candidate = $this->encodeWebpAtQuality($image, $currentQuality);
+
+            if ($candidate !== null && strlen($candidate) <= self::MAX_FILE_SIZE) {
+                $best = $candidate;
+                $low = $currentQuality + 1;
+            } else {
+                $high = $currentQuality - 1;
+            }
+        }
+
+        return $best;
+    }
+
+    private function encodeWebpAtQuality(GdImage $image, int $quality): ?string
     {
         ob_start();
         $encoded = imagewebp($image, null, max(0, min(100, $quality)));

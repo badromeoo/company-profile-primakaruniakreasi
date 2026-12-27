@@ -122,7 +122,7 @@ class BlogControllerTest extends TestCase
         $this->get(route('blog.category', $category))
             ->assertOk()
             ->assertSeeInOrder(['Home', 'Blog', 'Strategi Konten'])
-            ->assertSee('<li aria-current="page" class="text-gray-900 dark:text-white">Strategi Konten</li>', false);
+            ->assertSee('<li aria-current="page" class="text-gray-900">Strategi Konten</li>', false);
     }
 
     public function test_public_navigation_links_to_the_blog_index(): void

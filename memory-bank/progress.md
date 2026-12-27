@@ -1,6 +1,6 @@
 # Progress — Company Profile
 
-> Terakhir diperbarui: 2026-11-29. Legenda status: lihat `projectbrief.md`.
+> Terakhir diperbarui: 2026-12-27. Legenda status: lihat `projectbrief.md`.
 > Dokumen ini **mendistilasi** `Memory.md` (427 baris), bukan menyalinnya; `Memory.md` tidak diubah.
 
 ## 1. Fase Pengembangan Sebelumnya (pra Memory Bank)
@@ -31,23 +31,32 @@ Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C 
 - **STEP 2 — 8 key section summary** (2026-11-29): `HomeContentSeeder` menambah 8 row section summary — `clients_title`/`clients_text`, `projects_title`/`projects_text`, `blog_title`/`blog_text`, `faq_title`/`faq_text` (group `clients`/`projects`/`blog`/`faq`) — nilai dummy = fallback existing `home.blade.php`. Keputusan pengguna: `blog_title` = `Blog` (bukan `Blog & Insight`) — beranda tetap identik; dampak diterima: judul blog index (H1 + meta title) berubah "Blog & Insight" → "Blog" karena `BlogController::index` ikut membaca key ini. Total seeder 16 → 24 row. `[existing]`
 - Test STEP 2: 4 count assertion 16 → 24 (3 di `HomeContentSeederTest`, 1 di `FilamentHomeContentTest` baris 101) + test baru `test_section_summary_rows_are_seeded_with_public_fallback_values` (8 mapping key → group → nilai persis). Test idempotensi STEP 1 dipertahankan tanpa pelemahan. `[existing]`
 - Verifikasi 2026-11-29 (STEP 2): `HomeContentSeederTest` **4 test / 18 assertions**, `FilamentHomeContentTest` **6/30**, `HomeControllerTest` **5/35** lulus; full suite **70 tests / 291 assertions lulus** (baseline 69/281 → +1 test, +10 assertion); `vendor/bin/pint --dirty --format agent` **lulus**. MariaDB dev **tidak di-seed** (tetap 16 row, batasan pengguna); tanpa commit; tanpa file di luar 3 file plan + memory bank. `[existing]`
-- **Commit `2aa3e26`** (2026-11-29): `feat(cms): seed section summaries, make reseeding additive` — memuat STEP 1+2 (3 file, +130/−4); staging diverifikasi sebelum commit; **belum di-push** (`origin/feat-blog` tetap `0d48c10`). `[existing]`
+- **Commit `2aa3e26`** (2026-11-29): `feat(cms): seed section summaries, make reseeding additive` — memuat STEP 1+2 (3 file, +130/−4); staging diverifikasi sebelum commit. `[existing]`
+- **Commit `1a11ec9`** (2026-11-29): `chore(docs): add AI rules, Cline workflow, and memory bank` — memuat 15 file dokumentasi; **kedua commit telah di-push** ke `origin/feat-blog` (oleh pengguna). `[existing]`
 
-## 3. Verifikasi Terkini [existing] (snapshot 2026-11-28 & 2026-11-29)
+## 3. Penghapusan Dark Mode Public Website (2026-11-29)
 
-- `php artisan test --compact` → **70 tests / 291 assertions lulus** — snapshot titik waktu pada `feat-blog` @ `2aa3e26` (verifikasi 2026-11-29; bukan klaim selalu hijau). Snapshot sebelumnya: 68/279 @ `0d48c10` (2026-11-28).
+- Keputusan pengguna: hapus dark mode public website agar light-only konsisten; scope publik saja; panel Filament tidak disentuh (0 `dark:` di `resources/views/filament`; Filament tidak memakai `tailwind.config.js`). `[existing]`
+- Implementasi: `tailwind.config.js` → `darkMode: 'class'` (sebelumnya default `media`); seluruh utilitas `dark:*` dihapus dari 6 view publik (83 baris); vendor pagination Laravel/Livewire tidak disentuh — sisa `dark:`-nya inert (tidak ada mekanisme `.dark` di `<html>`). `[existing]`
+- Test: assertion breadcrumb `BlogControllerTest::test_category_page_shows_home_blog_category_breadcrumb` (satu-satunya literal `dark:` di `tests/`) disesuaikan ke markup light-only; ditemukan lewat gate test suite (69/70) — scan inventaris awal tidak memasukkan literal `dark:`. `[existing]`
+- Verifikasi 2026-11-29: token multiset proof 6/6; `npm run build` sukses — bundle CSS tanpa `prefers-color-scheme`; full suite **70 tests / 291 assertions lulus**; pint **lulus**; visual verification manual **oleh pengguna** lulus. `[existing]`
+- Status: **belum di-stage/commit** (8 file modified). `[existing]`
+
+## 4. Verifikasi Terkini [existing] (snapshot 2026-11-28 & 2026-11-29)
+
+- `php artisan test --compact` → **76 tests / 332 assertions lulus** — verifikasi terbaru 2026-12-27 pada working tree `feat-blog` @ `1a11ec9` + dark mode removal + validasi post/optimasi gambar yang belum commit; Pint dan `npm run build` lulus. Snapshot sebelumnya: 70/291 (2026-11-29), 70/291 @ `2aa3e26`, 68/279 @ `0d48c10` (2026-11-28); bukan jaminan status berkelanjutan. HTTP live terbaru belum terverifikasi karena MariaDB lokal dan server tidak aktif.
 - `route:list --except-vendor` → 15 route sesuai desain (tanpa route Breeze).
 - Schema MariaDB dibaca via Boost — konsisten dengan migrasi.
-- `origin/feat-blog` = `0d48c10`; lokal `feat-blog` = `2aa3e26` — 1 commit di depan, push pending. (Per 2026-11-28 branch sudah di-push hingga `0d48c10`; berbeda dari catatan `Memory.md` 2026-11-25.)
+- `origin/feat-blog` = `1a11ec9` — sinkron dengan lokal (`2aa3e26` + `1a11ec9` di-push); 12 commit di depan `origin/develop`. (Per 2026-11-28 branch sudah di-push hingga `0d48c10`; berbeda dari catatan `Memory.md` 2026-11-25.)
 - `vite.config.js`/`postcss.config.js` → build Tailwind lewat PostCSS; `@tailwindcss/vite` tak terpakai.
 
-## 4. Known Limitations (distilasi)
+## 5. Known Limitations (distilasi)
 
 - Halaman detail 5 menu belum ada — anchor `#…` + TODO `route()`. `[planned]`
 - Logo `images/logo.webp` tanpa alpha (latar `#f7f7f7`). `[unverified]` (historis)
 - Seeder post tanpa file gambar → kartu memakai placeholder gradasi. `[unverified]` (historis)
 - Upload dibatalkan bisa meninggalkan file orphan di `posts/`/`posts/og/`; belum ada pembersih. `[unverified]` (historis)
-- `ImageOptimizer` (GD): guard 30 MP; gambar kecil **di-upscale** ke fixed-size (1600×900 / 1200×630). `[existing]` (diverifikasi 2026-11-28)
+- `ImageOptimizer` (GD): guard 30 MP; gambar kecil **di-upscale** ke fixed-size (1600×900 / 1200×630); sejak 2026-12-27 memakai kualitas tertinggi dengan target ≤300 KiB (best-effort bila quality 0 masih oversize). `[existing]`
 - Sanitizer membuang atribut non-whitelist (`class`, `style`) — styling khusus editor tidak lolos. `[unverified]` (historis)
 - `reading_time` berbasis `Str::wordCount` (ASCII-oriented); konten non-Latin bisa undercount. `[unverified]` (historis)
 - Preview signed URL permanen (tanpa expiry); ganti `temporarySignedRoute()` bila perlu batas waktu. `[unverified]` (historis)
@@ -58,10 +67,11 @@ Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C 
 - Reset password memakai notification Filament → butuh konfigurasi mail valid di production. `[unverified]` (historis)
 - `APP_URL` harus benar di production untuk OG image/sitemap absolut. `[unverified]` (historis)
 - Fix FilePond memakai CSS `:has()` — butuh browser modern. `[unverified]` (historis)
-- Test suite lulus = snapshot terbaru 2026-11-29 (70/291 @ `2aa3e26`); snapshot 2026-11-28 (68/279) historis — bukan jaminan status berkelanjutan. `[existing]`
+- Test suite lulus = snapshot terbaru 2026-12-27 (**76/332**, working tree @ `1a11ec9` + finalisasi yang belum commit); snapshot 70/291 (2026-11-29) dan 68/279 (2026-11-28) historis — bukan jaminan status berkelanjutan. `[existing]`
 
-## 5. Planned & Pending
+## 6. Planned & Pending
 
+- `[planned]` Commit finalisasi light-only + validasi post + optimasi gambar (17 file) — verifikasi suite/build selesai, menunggu persetujuan pengguna.
 - `[planned]` **CMS expanded** — Clients, Projects, FAQ, YouTube ID, Navigation (keputusan pengguna 2026-11-28; belum ada implementasi di repo).
 - `[planned]` **Fase A STEP 3–4** — `hero_video_id` end-to-end + validasi TextInput, preview admin (opsional); menunggu persetujuan pengguna.
 - `[planned]` Halaman detail Services / Our Clients / Projects / About Us / FAQ.
@@ -71,12 +81,21 @@ Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C 
 - `[pending-decision]` Panel/landing terpisah untuk user non-admin.
 - `[unverified]` Verifikasi HTTP live historis (mis. `GET /` 200, embed YouTube) tidak diulang sesi ini; hanya dicek via test suite.
 
-## 6. Catatan Fase Setup Memory Bank (2026-11-28)
+## 7. Catatan Fase Setup Memory Bank (2026-11-28)
 
 - Investigasi project + pembuatan `memory-bank/` (6 file). Tanpa perubahan source/config/dependency/database; `Memory.md` dan `.gitignore` tidak disentuh; tidak ada commit/merge.
 - Fase ini dipisahkan dari fase pengembangan TAHAP 1–3 agar riwayat tidak bercampur.
 
-## 7. Sumber Informasi
+## 8. Sumber Informasi
 
 - `Memory.md` (distilasi, ditandai `[unverified]` bila historis), heading status `Task/TASK2.MD`/`Task/TASK3.MD`.
 - Verifikasi 2026-11-28: `php artisan test`, `route:list`, Boost schema, `composer show`, `git status/log`, grep source.
+
+## 9. Finalisasi Validasi Blog & Optimasi Gambar (2026-12-27)
+
+- `PostForm`: slug maksimal 70 karakter + regex lowercase/angka/hyphen; `featured_image_alt` `requiredWith('featured_image')`; `published_at` `requiredIf` untuk published/scheduled. Tidak ada migration/dependency baru. `[existing]`
+- `ImageOptimizer`: target 300 KiB dengan kualitas WebP tertinggi yang muat; exact-size WebP oversize ikut dikompresi ulang tanpa mengubah dimensi. Best-effort: quality 0 yang masih oversize tetap mengembalikan output terkecil. `[existing]`
+- Test baru `FilamentPostValidationTest` (5 test) + satu kasus optimizer; upload tests disesuaikan dengan alt valid. Semua test baru terbukti gagal sebelum implementasi lalu lulus setelahnya. `[existing]`
+- Verifikasi: targeted 15/94; full suite **76 tests / 332 assertions lulus**; Pint lulus; `npm run build` sukses (`app-D8QK9Jgr.css` 26.92 kB); `git diff --check` bersih; CSS tanpa `prefers-color-scheme`. `[existing]`
+- HTTP live belum terverifikasi: MariaDB `127.0.0.1:3307` connection refused dan `localhost:8000` tidak aktif; service/env tidak diubah. `[existing]`
+- Status: belum commit; digabung dalam working tree dengan penghapusan dark mode publik (17 file total termasuk 1 test baru). `[existing]`

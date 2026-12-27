@@ -1,6 +1,6 @@
 # System Patterns — Company Profile
 
-> Terakhir diperbarui: 2026-11-29. Legenda status: lihat `projectbrief.md`.
+> Terakhir diperbarui: 2026-12-27. Legenda status: lihat `projectbrief.md`.
 > Detail kode diverifikasi langsung dari source (2026-11-28) kecuali ditandai lain.
 
 ## 1. Arsitektur Besar [existing]
@@ -31,7 +31,8 @@
   - `updating()`: bila `slug` dirty → `PostSlugRedirect::updateOrCreate(['old_slug' => lama], ['post_id' => ...])` (mendukung perubahan slug berulang).
 - **`Post`**: `HasSEO`, `SoftDeletes`, `Feedable`; cast `status`→`PostStatus`, `published_at`→datetime, `is_featured`/`noindex`→boolean; default atribut `status = draft`; `#[Fillable]` 17 field; `scopePublished()` = status published + `published_at` tidak null + `<= now()`; `isPublished()`; relasi `author()` (FK `author_id`) dan `category()`; `getDynamicSEOData()` (meta/OG/canonical + JSON-LD `BlogPosting` + breadcrumbs `Home > Blog > [Kategori] > Judul`; `noindex` → `markAsNoindex()`); `toFeedItem()` + `getFeedItems()` (published, limit 20); helper `absoluteImageUrl()`.
 - **`Front\BlogController`**: `index` (published, `paginate(9)` + `withQueryString`, kategori + `posts_count` published, fallback `blog_title`/`blog_text`), `show` (`abort_unless($post->isPublished(), 404)`, related maks 3), `category`, `preview` (`abort_unless($request->user()?->is_admin, 403)`, `markAsNoindex()`), helper `breadcrumbSchema()`.
-- **Upload gambar**: konversi saat upload via `FileUpload::saveUploadedFileUsing()` → `ImageOptimizer::toWebpFixed()` — crop cover + resize exact: featured **1600×900**, og **1200×630**; WebP quality 82; EXIF orientation (file lokal); alpha PNG/WebP; skip bila `.webp` sudah exact size; file asli dihapus; guard `MAX_PIXELS = 30_000_000`; file hilang/korup → `null` (dilewati). Keputusan UX editor crop & penghapusan validasi rasio ketat: `[unverified]` (historis, `Memory.md`).
+- **Validasi post Filament**: slug wajib unik, maksimal 70 karakter, dan hanya huruf kecil/angka/hyphen via regex; `featured_image_alt` wajib bila featured image terisi (`requiredWith`); `published_at` wajib untuk status published/scheduled (`requiredIf`). Regression test memastikan input invalid tidak mengubah record. `[existing]` (2026-12-27)
+- **Upload gambar**: konversi saat upload via `FileUpload::saveUploadedFileUsing()` → `ImageOptimizer::toWebpFixed()` — crop cover + resize exact: featured **1600×900**, og **1200×630**; WebP quality awal 82 dengan target **≤300 KiB** memakai kualitas tertinggi yang muat (binary search); exact-size WebP hanya dilewati jika juga ≤300 KiB. EXIF orientation (file lokal); alpha PNG/WebP; file asli dihapus; guard `MAX_PIXELS = 30_000_000`; file hilang/korup → `null` (dilewati). Bila quality 0 masih >300 KiB, output terkecil dikembalikan (best-effort). Keputusan UX editor crop & penghapusan validasi rasio ketat: `[unverified]` (historis, `Memory.md`).
 - **`blog:optimize-images`** (`OptimizeBlogImages`, opsi `--dry-run`): konversi file lama dengan dimensi tetap.
 - **`RedirectLegacyPostSlug`**: middleware 301 slug lama sebelum implicit binding. Perilaku runtime: `[unverified]` (historis); class ada: `[existing]`.
 - **`SeoTitle::withoutSuffix()`**: cegah suffix brand ganda pada `meta_title`.
@@ -43,7 +44,7 @@
 
 - Komponen `x-public-layout` (props `title`, `description`, `noindex`, `seo`): head + tag SEO package, `<x-font-links />`, background global + scrim, preloader, header/navbar + panel mobile + JS, footer. Dipakai `home.blade.php`, `blog/index`, `blog/show`, `blog/category`.
 - Menu publik statis `$publicMenu` di `public-layout.blade.php` (Services, Our Clients, Projects, Blog, About Us, FAQ); href anchor `#…` di beranda, `route('home').'#…'` di halaman lain; Blog selalu `route('blog.index')`. `[existing]` — CMS-managed Navigation: `[planned]`.
-- Gaya visual: panel kaca (`rounded-3xl bg-white/20…45 backdrop-blur-sm ring-1`), scrim gradasi, jarak antar-panel via `gap`; dark mode `dark:` (media).
+- Gaya visual: panel kaca (`rounded-3xl bg-white/20…45 backdrop-blur-sm ring-1`), scrim gradasi, jarak antar-panel via `gap`. **Light-only sejak 2026-11-29**: `tailwind.config.js` menetapkan `darkMode: 'class'` (sebelumnya default Tailwind 3 = `media`) dan seluruh utilitas `dark:*` dihapus dari view publik; tidak ada mekanisme yang menambah class `.dark` pada `<html>` (`app.js` kosong, tanpa toggle/persistence), sehingga sisa variant `dark:` di view pagination vendor (Laravel/Livewire, tetap di content path) **inert** — bundle CSS hasil build tidak memuat `@media (prefers-color-scheme)`. `[existing]` (diverifikasi 2026-11-29)
 - Tipografi: token `theme.extend.fontSize` — `hero`, `h2`, `h3`, `lead`, `body`, `meta` di `tailwind.config.js`. `[existing]` untuk lokasi token; nilai detail: `[unverified]` (historis).
 - Font: Figtree via **fonts.bunny.net** (`components/font-links.blade.php` — satu-satunya lokasi tag font; weight 400/500/600/700). `[existing]` (diverifikasi 2026-11-28)
 - Interaksi vanilla JS (preloader, hamburger); tanpa Alpine di halaman publik (keputusan pengguna). `[existing]`

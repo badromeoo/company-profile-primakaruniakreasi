@@ -48,11 +48,11 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen text-body font-sans text-gray-900 antialiased dark:text-gray-100">
+    <body class="min-h-screen text-body font-sans text-gray-900 antialiased">
         {{-- Preloader: tampil sejak paint pertama, memudar setelah aset selesai dimuat. --}}
         <div
             id="page-preloader"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-white transition-opacity duration-500 ease-out dark:bg-gray-950"
+            class="fixed inset-0 z-50 flex items-center justify-center bg-white transition-opacity duration-500 ease-out"
             aria-hidden="true"
         >
             <img
@@ -104,15 +104,15 @@
 
         {{-- Global background canvas: one fixed layer behind every section. --}}
         <div
-            class="pointer-events-none fixed inset-0 -z-10 bg-[#eff4fd] bg-cover bg-center bg-no-repeat dark:bg-gray-950"
+            class="pointer-events-none fixed inset-0 -z-10 bg-[#eff4fd] bg-cover bg-center bg-no-repeat"
             style="background-image: url('{{ asset('images/background-web.webp') }}')"
             aria-hidden="true"
         >
             {{-- Contrast scrim: subtle on top, stronger towards the deeper blue at the bottom. --}}
-            <div class="absolute inset-0 bg-gradient-to-b from-white/5 via-white/15 to-white/60 dark:from-gray-950/75 dark:via-gray-950/80 dark:to-gray-950/90"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-white/5 via-white/15 to-white/60"></div>
         </div>
 
-        <header class="sticky top-0 z-40 border-b border-white/40 bg-white/45 backdrop-blur-md dark:border-white/10 dark:bg-gray-900/40">
+        <header class="sticky top-0 z-40 border-b border-white/40 bg-white/45 backdrop-blur-md">
             <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                 <a href="{{ $homeUrl }}" class="flex items-center">
                     <img src="{{ asset('images/logo.webp') }}" alt="PRIMA Karunia Kreasi" class="h-10 w-auto object-contain sm:h-12">
@@ -123,7 +123,7 @@
                         <a
                             href="{{ $item['href'] }}"
                             @if ($item['active'] ?? false) aria-current="page" @endif
-                            class="transition {{ ($item['active'] ?? false) ? 'font-semibold text-gray-900 dark:text-white' : 'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white' }}"
+                            class="transition {{ ($item['active'] ?? false) ? 'font-semibold text-gray-900' : 'text-gray-600 hover:text-gray-900' }}"
                         >
                             {{ $item['label'] }}
                         </a>
@@ -136,7 +136,7 @@
                     aria-controls="public-menu"
                     aria-expanded="false"
                     aria-label="Buka menu navigasi"
-                    class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/60 bg-white/50 text-gray-700 transition hover:bg-white/80 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:border-white/10 dark:bg-gray-900/40 dark:text-gray-300 dark:hover:bg-gray-800/60 dark:focus:ring-offset-gray-900 lg:hidden"
+                    class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/60 bg-white/50 text-gray-700 transition hover:bg-white/80 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 lg:hidden"
                 >
                     <svg id="public-menu-icon-open" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -151,14 +151,14 @@
         {{-- Panel mobile dipisah dari <header> agar backdrop-filter mem-blur konten halaman; blur & latar disamakan dengan navbar. --}}
         <div
             id="public-menu"
-            class="invisible pointer-events-none fixed inset-x-0 top-16 z-30 -translate-y-2 bg-white/45 opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 ease-out dark:bg-gray-900/40 lg:hidden"
+            class="invisible pointer-events-none fixed inset-x-0 top-16 z-30 -translate-y-2 bg-white/45 opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 ease-out lg:hidden"
         >
             <nav class="mx-auto flex max-w-7xl flex-col items-center gap-1 px-4 py-3 text-center sm:px-6">
                 @foreach ($publicMenu as $item)
                     <a
                         href="{{ $item['href'] }}"
                         @if ($item['active'] ?? false) aria-current="page" @endif
-                        class="w-full rounded-md px-3 py-2.5 text-center text-meta font-medium transition {{ ($item['active'] ?? false) ? 'bg-white/60 text-gray-900 dark:bg-white/10 dark:text-white' : 'text-gray-700 hover:bg-white/60 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white' }}"
+                        class="w-full rounded-md px-3 py-2.5 text-center text-meta font-medium transition {{ ($item['active'] ?? false) ? 'bg-white/60 text-gray-900' : 'text-gray-700 hover:bg-white/60 hover:text-gray-900' }}"
                     >
                         {{ $item['label'] }}
                     </a>
@@ -231,10 +231,10 @@
         {{ $slot }}
 
         <footer class="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-            <div class="flex flex-col items-center justify-between gap-2 rounded-2xl bg-white/25 px-6 py-4 text-meta text-gray-600 shadow-sm ring-1 ring-white/50 backdrop-blur-sm dark:bg-gray-900/25 dark:text-gray-400 dark:ring-white/10 sm:flex-row">
+            <div class="flex flex-col items-center justify-between gap-2 rounded-2xl bg-white/25 px-6 py-4 text-meta text-gray-600 shadow-sm ring-1 ring-white/50 backdrop-blur-sm sm:flex-row">
                 <p>&copy; {{ date('Y') }} {{ config('app.name', 'Laravel') }}. {{ __('All rights reserved.') }}</p>
 
-                <a href="{{ $homeUrl }}" class="transition hover:text-gray-900 dark:hover:text-white">
+                <a href="{{ $homeUrl }}" class="transition hover:text-gray-900">
                     {{ __('Back to top') }}
                 </a>
             </div>

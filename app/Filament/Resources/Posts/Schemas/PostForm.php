@@ -41,9 +41,10 @@ class PostForm
                                     ->columnSpanFull(),
                                 TextInput::make('slug')
                                     ->required()
-                                    ->maxLength(180)
+                                    ->maxLength(70)
+                                    ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
                                     ->unique(ignoreRecord: true)
-                                    ->helperText('Otomatis dari judul saat membuat post baru; bisa diubah manual.'),
+                                    ->helperText('Otomatis dari judul saat membuat post baru; bisa diubah manual dengan huruf kecil, angka, dan tanda hubung (maksimal 70 karakter).'),
                                 Textarea::make('excerpt')
                                     ->required()
                                     ->rows(3)
@@ -77,8 +78,9 @@ class PostForm
 
                                         return app(ImageOptimizer::class)->toWebpFixed('public', $path, 1600, 900) ?? $path;
                                     })
-                                    ->helperText('Klik ikon pensil untuk memilih area crop 16:9. Gambar otomatis disimpan 1600×900 px, sama seperti kartu blog.'),
+                                    ->helperText('Klik ikon pensil untuk memilih area crop 16:9. Gambar otomatis disimpan 1600×900 px dengan target maksimal 300 KB, sama seperti kartu blog.'),
                                 TextInput::make('featured_image_alt')
+                                    ->requiredWith('featured_image')
                                     ->maxLength(180)
                                     ->helperText('Wajib deskriptif untuk aksesibilitas dan SEO gambar.'),
                                 FileUpload::make('og_image')
@@ -100,7 +102,7 @@ class PostForm
 
                                         return app(ImageOptimizer::class)->toWebpFixed('public', $path, 1200, 630) ?? $path;
                                     })
-                                    ->helperText('Opsional. Dipotong ke 1200×630 px (rasio 1.91:1) dan dikonversi ke WebP. Kosongkan untuk memakai featured image.'),
+                                    ->helperText('Opsional. Dipotong ke 1200×630 px (rasio 1.91:1), dikonversi ke WebP dengan target maksimal 300 KB. Kosongkan untuk memakai featured image.'),
                             ])
                             ->columns(2),
                         Tab::make('SEO')
@@ -130,6 +132,7 @@ class PostForm
                                     ->native(false),
                                 DateTimePicker::make('published_at')
                                     ->seconds(false)
+                                    ->requiredIf('status', [PostStatus::Published, PostStatus::Scheduled])
                                     ->helperText('Wajib untuk status published/scheduled.'),
                                 Select::make('category_id')
                                     ->relationship('category', 'name')

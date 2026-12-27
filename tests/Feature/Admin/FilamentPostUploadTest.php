@@ -27,6 +27,7 @@ class FilamentPostUploadTest extends TestCase
         $component = Livewire::test(EditPost::class, ['record' => $post->getRouteKey()])
             ->fillForm([
                 'featured_image' => UploadedFile::fake()->image('featured.jpg', 2400, 1350),
+                'featured_image_alt' => 'Deskripsi gambar unggulan.',
             ])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -61,6 +62,7 @@ class FilamentPostUploadTest extends TestCase
         $component = Livewire::test(EditPost::class, ['record' => $post->getRouteKey()])
             ->fillForm([
                 'featured_image' => UploadedFile::fake()->image('featured.jpg', 2000, 1000),
+                'featured_image_alt' => 'Deskripsi gambar yang dipotong.',
             ])
             ->call('save')
             ->assertHasNoFormErrors();
