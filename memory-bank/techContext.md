@@ -41,7 +41,7 @@ Catatan versi `[unverified]` (historis): `symfony/html-sanitizer` dipin `^7.4` a
 - PHPUnit 12.5 (bukan Pest); jalankan `php artisan test --compact` atau `vendor/bin/phpunit`.
 - `phpunit.xml`: `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`, session/cache/mail/queue `array`, `BCRYPT_ROUNDS=4` — test **tidak menyentuh MariaDB dev**. `[existing]` (diverifikasi 2026-11-28)
 - Trait `LazilyRefreshDatabase` untuk test seeder. `[unverified]` (historis)
-- Verifikasi runtime 2026-12-27: **80 tests / 353 assertions lulus** via Docker Compose (PHP 8.4, SQLite in-memory); targeted `FilamentHomeContentTest` + `HomeControllerTest` + `HomeContentSeederTest` 19/104 lulus; `npm run build` sukses (`app-D8QK9Jgr.css` 26.92 kB, `app-BvRk9kiK.js` 0.00 kB). Verifikasi HTTP live sebelumnya juga berhasil untuk beranda, blog, detail artikel, sitemap, RSS, dan login Filament; aset Vite 200. Ini bukan visual browser E2E dan upload admin interaktif belum diuji. Snapshot historis: 76/332 (`edc2ddf`), 70/291 (2026-11-29), 68/279 (2026-11-28).
+- Verifikasi runtime 2026-12-27: **95 tests / 464 assertions lulus** via `docker compose run --rm test` (SQLite in-memory); `npm run build` sukses (`app-By3XinQg.css` 28.02 kB, `app-BvRk9kiK.js` 0.00 kB). HTTP live Docker berhasil untuk beranda, Services/Clients/Projects index+detail, About, FAQ, blog, sitemap, RSS, login Filament; asset Vite 200. Snapshot sebelumnya: 80/353 (STEP 3), 76/332 (`edc2ddf`), 70/291, 68/279.
 
 ## 5. Perintah & Tooling [existing]
 
@@ -61,8 +61,8 @@ Catatan versi `[unverified]` (historis): `symfony/html-sanitizer` dipin `^7.4` a
 
 ## 7. Git & Environment Agent [existing] (status Git diaudit 2026-12-27)
 
-- Branch aktif: `feat-cms-home-content-video` @ `3bb66cf`, sinkron dengan `origin/feat-cms-home-content-video`. Basis lokal `develop` tetap `691685e` (16 commit di depan `origin/develop`); `feat-blog` @ `9aaa8f2` sudah di-merge ke `develop` lewat `3fc9a42`. Konfigurasi Docker awal masuk `691685e`; commit `3bb66cf` memuat STEP 3, runtime Docker web, dan test.
-- `origin/feat-blog` = `edc2ddf`; `origin/develop` belum memuat rangkaian lokal terbaru. Working tree bersih setelah commit `3bb66cf` dan sinkronisasi Memory Bank.
+- Branch aktif: `feat-cms-detail-pages` dibuat dari `feat-cms-home-content-video` @ `3b128a3`; seluruh implementasi detail pages + Memory Bank belum di-commit/push. `feat-cms-home-content-video` @ `3b128a3` sinkron dengan `origin`; `develop` lokal tetap `691685e` (16 commit di depan `origin/develop`).
+- `origin/feat-blog` = `edc2ddf`; `origin/develop` belum memuat rangkaian lokal terbaru. Working tree berisi fitur detail pages, CMS relasional, dan sinkronisasi Memory Bank.
 - Environment verifikasi: Docker Compose service `app` (PHP 8.4 Alpine, GD/EXIF/intl/zip/SQLite, asset Vite multi-stage, SQLite named volume) berjalan di `http://localhost:8000`; service `test` berprofile `testing` menjalankan full suite dengan SQLite in-memory. Node 24.15.0 + npm 11.12.1 tersedia di host.
 - Remote `origin`: GitHub `badromeoo/company-profile-primakaruniakreasi`.
 - Konvensi commit branch ini: `feat(blog): …`, `fix(blog): …`, `refactor(admin): …`.

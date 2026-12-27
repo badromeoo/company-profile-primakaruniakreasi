@@ -68,7 +68,9 @@
                     @forelse ($services as $service)
                         <article class="rounded-2xl bg-white/45 p-6 shadow-sm ring-1 ring-white/70 backdrop-blur-sm">
                             <h3 class="text-h3 font-semibold">
-                                {{ $service['title'] }}
+                                <a href="{{ $service['url'] }}" class="transition hover:text-indigo-600">
+                                    {{ $service['title'] }}
+                                </a>
                             </h3>
 
                             <p class="mt-3 text-meta text-gray-600">
@@ -82,9 +84,8 @@
                     @endforelse
                 </div>
 
-                {{-- TODO: ganti ke route() saat halaman detail layanan dibuat --}}
                 <div class="mt-10">
-                    <a href="#services" class="inline-flex items-center rounded-md bg-gray-900 px-5 py-3 text-meta font-semibold text-white transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                    <a href="{{ route('services.index') }}" class="inline-flex items-center rounded-md bg-gray-900 px-5 py-3 text-meta font-semibold text-white transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                         {{ __('Selengkapnya') }}
                     </a>
                 </div>
@@ -101,8 +102,7 @@
                             {{ $contents['clients_text'] ?? 'Kami dipercaya oleh instansi, UMKM, dan brand yang ingin tampil lebih profesional di dunia digital.' }}
                         </p>
 
-                        {{-- TODO: ganti ke route() saat halaman detail klien dibuat --}}
-                        <a href="#clients" class="mt-6 inline-flex items-center rounded-md bg-gray-900 px-5 py-3 text-meta font-semibold text-white transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                        <a href="{{ route('clients.index') }}" class="mt-6 inline-flex items-center rounded-md bg-gray-900 px-5 py-3 text-meta font-semibold text-white transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                             {{ __('Selengkapnya') }}
                         </a>
                     </div>
@@ -120,8 +120,7 @@
                             {{ $contents['projects_text'] ?? 'Sebagian proyek pilihan yang menunjukkan cara kami membantu klien mengubah ide menjadi hasil yang terukur.' }}
                         </p>
 
-                        {{-- TODO: ganti ke route() saat halaman detail proyek dibuat --}}
-                        <a href="#projects" class="mt-6 inline-flex items-center rounded-md bg-gray-900 px-5 py-3 text-meta font-semibold text-white transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                        <a href="{{ route('projects.index') }}" class="mt-6 inline-flex items-center rounded-md bg-gray-900 px-5 py-3 text-meta font-semibold text-white transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                             {{ __('Selengkapnya') }}
                         </a>
                     </div>
@@ -157,8 +156,7 @@
                             {{ $contents['about_text'] ?? 'We are a team of professionals dedicated to helping your business succeed online.' }}
                         </p>
 
-                        {{-- TODO: ganti ke route() saat halaman detail about dibuat --}}
-                        <a href="#about" class="mt-6 inline-flex items-center rounded-md bg-gray-900 px-5 py-3 text-meta font-semibold text-white transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                        <a href="{{ route('about') }}" class="mt-6 inline-flex items-center rounded-md bg-gray-900 px-5 py-3 text-meta font-semibold text-white transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                             {{ __('Selengkapnya') }}
                         </a>
                     </div>
@@ -176,8 +174,7 @@
                             {{ $contents['faq_text'] ?? 'Jawaban atas pertanyaan yang paling sering kami terima soal proses, waktu pengerjaan, dan biaya.' }}
                         </p>
 
-                        {{-- TODO: ganti ke route() saat halaman FAQ dibuat --}}
-                        <a href="#faq" class="mt-6 inline-flex items-center rounded-md bg-gray-900 px-5 py-3 text-meta font-semibold text-white transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                        <a href="{{ route('faq.index') }}" class="mt-6 inline-flex items-center rounded-md bg-gray-900 px-5 py-3 text-meta font-semibold text-white transition hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                             {{ __('Selengkapnya') }}
                         </a>
                     </div>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
 use App\Models\HomeContent;
+use App\Models\Service;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -55,19 +56,35 @@ class HomeController extends Controller
     }
 
     /**
-     * Build the service cards from the keyed content map.
+     * Build the service cards from active services, with a home content fallback.
      *
      * @param  Collection<string, string>  $contents
-     * @return Collection<int, array{title: string, description: string}>
+     * @return Collection<int, array{title: string, description: string, url: string}>
      */
     private function serviceCards(Collection $contents): Collection
     {
+        $services = Service::query()
+            ->active()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Service $service): array => [
+                'title' => $service->title,
+                'description' => $service->excerpt ?: str()->limit(strip_tags((string) $service->content), 160),
+                'url' => route('services.show', $service),
+            ]);
+
+        if ($services->isNotEmpty()) {
+            return $services->values();
+        }
+
         return $contents
             ->filter(fn (string $value, string $key): bool => Str::startsWith($key, 'service_')
                 && Str::endsWith($key, '_title'))
             ->map(fn (string $title, string $key): array => [
                 'title' => $title,
                 'description' => (string) $contents->get(Str::replaceLast('_title', '_description', $key), ''),
+                'url' => route('services.index'),
             ])
             ->values();
     }

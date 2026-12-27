@@ -49,6 +49,11 @@ class HomeContentSeeder extends Seeder
                 'group' => 'about',
             ],
             [
+                'section_key' => 'about_body',
+                'content_value' => '<p>PRIMA Karunia Kreasi adalah mitra pengembangan bisnis digital yang membantu perusahaan membangun kehadiran online yang jelas, terpercaya, dan berdampak.</p><h2>Pendekatan kerja</h2><p>Kami bekerja secara kolaboratif, mulai dari memahami tujuan bisnis hingga mengeksekusi solusi yang terukur dan mudah dikelola.</p><ul><li>Komunikasi yang jelas di setiap tahap.</li><li>Solusi yang selaras dengan kebutuhan pengguna.</li><li>Fokus pada hasil yang dapat diukur dan berkelanjutan.</li></ul>',
+                'group' => 'about',
+            ],
+            [
                 'section_key' => 'services_title',
                 'content_value' => 'Solutions Designed Around Your Goals',
                 'group' => 'services',

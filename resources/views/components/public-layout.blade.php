@@ -7,16 +7,15 @@
 
 @php
     $pageTitle = $title ? $title.' — '.config('app.name', 'Laravel') : config('app.name', 'Laravel');
-    $isHome = request()->routeIs('home');
     $homeUrl = route('home');
 
     $publicMenu = [
-        ['label' => 'Services', 'href' => $isHome ? '#services' : $homeUrl.'#services'],
-        ['label' => 'Our Clients', 'href' => $isHome ? '#clients' : $homeUrl.'#clients'],
-        ['label' => 'Projects', 'href' => $isHome ? '#projects' : $homeUrl.'#projects'],
+        ['label' => 'Services', 'href' => route('services.index'), 'active' => request()->routeIs('services.*')],
+        ['label' => 'Our Clients', 'href' => route('clients.index'), 'active' => request()->routeIs('clients.*')],
+        ['label' => 'Projects', 'href' => route('projects.index'), 'active' => request()->routeIs('projects.*')],
         ['label' => 'Blog', 'href' => route('blog.index'), 'active' => request()->routeIs('blog.*')],
-        ['label' => 'About Us', 'href' => $isHome ? '#about' : $homeUrl.'#about'],
-        ['label' => 'FAQ', 'href' => $isHome ? '#faq' : $homeUrl.'#faq'],
+        ['label' => 'About Us', 'href' => route('about'), 'active' => request()->routeIs('about')],
+        ['label' => 'FAQ', 'href' => route('faq.index'), 'active' => request()->routeIs('faq.*')],
     ];
 @endphp
 

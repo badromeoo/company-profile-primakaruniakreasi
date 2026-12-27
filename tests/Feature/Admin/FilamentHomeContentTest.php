@@ -106,7 +106,7 @@ class FilamentHomeContentTest extends TestCase
             ->call('save')
             ->assertHasNoFormErrors();
 
-        $this->assertDatabaseCount('home_contents', 25);
+        $this->assertDatabaseCount('home_contents', 26);
         $this->assertDatabaseMissing('home_contents', [
             'section_key' => 'unknown_section_key',
         ]);

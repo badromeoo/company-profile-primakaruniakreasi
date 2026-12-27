@@ -36,6 +36,10 @@ class DatabaseSeeder extends Seeder
             HomeContentSeeder::class,
             CategorySeeder::class,
             PostSeeder::class,
+            ServiceSeeder::class,
+            ClientSeeder::class,
+            ProjectSeeder::class,
+            FaqSeeder::class,
         ]);
     }
 }

@@ -3,8 +3,10 @@
 namespace App\Filament\Pages;
 
 use App\Models\HomeContent;
+use App\Support\ContentSanitizer;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -60,7 +62,7 @@ class ManageHomeContent extends Page
                 ->description('Manage the text shown in this section of the public home page.')
                 ->schema(
                     $contents
-                        ->map(fn (HomeContent $content): TextInput|Textarea => $this->contentField($content))
+                        ->map(fn (HomeContent $content): TextInput|Textarea|RichEditor => $this->contentField($content))
                         ->all(),
                 ))
             ->values()
@@ -108,6 +110,10 @@ class ManageHomeContent extends Page
 
         DB::transaction(function () use ($contents): void {
             foreach ($contents as $sectionKey => $contentValue) {
+                if ($sectionKey === 'about_body') {
+                    $contentValue = app(ContentSanitizer::class)->sanitize($contentValue);
+                }
+
                 HomeContent::query()
                     ->where('section_key', $sectionKey)
                     ->update(['content_value' => $contentValue ?? '']);
@@ -120,7 +126,7 @@ class ManageHomeContent extends Page
             ->send();
     }
 
-    private function contentField(HomeContent $content): TextInput|Textarea
+    private function contentField(HomeContent $content): TextInput|Textarea|RichEditor
     {
         if ($content->section_key === 'hero_video_id') {
             return TextInput::make($content->section_key)
@@ -131,6 +137,12 @@ class ManageHomeContent extends Page
                     'regex' => 'ID video YouTube harus terdiri dari 11 karakter dan hanya boleh berisi huruf, angka, tanda hubung, atau garis bawah.',
                 ])
                 ->helperText('Kosongkan untuk memakai video default.');
+        }
+
+        if ($content->section_key === 'about_body') {
+            return RichEditor::make($content->section_key)
+                ->label('Isi Halaman About Us')
+                ->helperText('Konten disanitasi otomatis sebelum disimpan.');
         }
 
         $field = Str::contains($content->section_key, ['text', 'subtitle', 'description'])

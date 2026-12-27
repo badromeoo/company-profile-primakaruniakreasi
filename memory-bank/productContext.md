@@ -14,11 +14,19 @@
 
 - Teks dari `home_contents` (map `section_key => content_value`); fallback statis di view bila row absen (sengaja berbeda dari dummy seeder agar teruji). Klarifikasi (2026-11-29): nilai seed 16 key inti tidak selalu identik dengan fallback view; 8 key section summary Fase A STEP 2 (`clients_*`, `projects_*`, `blog_*`, `faq_*`) sengaja memakai nilai identik dengan fallback `home.blade.php`. `[existing]`
 - Urutan section: hero → `#services` → `#clients` → `#projects` → `#blog` → `#about` → `#faq` → `#contact`. `[existing]`
-- Kartu layanan generik dari key `service_*_title` dipasangkan dengan `service_*_description`. `[existing]`
+- Kartu layanan beranda memakai `Service` aktif (urut `sort_order`, `id`) dengan fallback key `service_*`; kartu menaut ke detail layanan. `[existing]` (2026-12-27)
 - Video hero: embed `youtube-nocookie.com` dan tautan YouTube membaca `hero_video_id` dari `home_contents`; fallback ke `zuEcnUWsWg0` bila row absen atau kosong. Admin mengelola lewat field `ID Video YouTube` pada `ManageHomeContent` dengan validasi 11 karakter. `[existing]` (2026-12-27)
-- Section `#blog` sudah menuju `route('blog.index')`; section lain (Services, Clients, Projects, About, FAQ) masih anchor `#…` + TODO `route()` karena halaman detail belum ada. `[planned]` (halaman detail)
-- Section Clients/Projects/FAQ memakai fallback `home_contents` (`clients_title`, `clients_text`, dst.) tanpa migration khusus. `[existing]`
+- CTA “Selengkapnya” setiap section dan menu publik menuju halaman khusus: `services.index`, `clients.index`, `projects.index`, `blog.index`, `about`, `faq.index`. `[existing]` (2026-12-27)
+- Section Clients/Projects/FAQ memakai `clients_title`/`clients_text` dst. sebagai judul/deskripsi halaman; daftar item berasal dari tabel relasional. `[existing]`
 - CTA memakai `mailto:` dari `config('mail.from.address')`. `[existing]`
+
+### Halaman Detail Khusus [existing] (2026-12-27)
+
+- `/services` dan `/services/{service:slug}`: daftar/detail layanan aktif, konten tersanitasi, layanan terkait.
+- `/clients` dan `/clients/{client:slug}`: daftar/detail klien aktif, website opsional, daftar proyek terkait.
+- `/projects` dan `/projects/{project:slug}`: daftar/detail proyek aktif, klien terkait, URL proyek, tanggal selesai, proyek terkait.
+- `/about`: halaman tunggal dari `about_title`, `about_text`, dan RichEditor `about_body` tersanitasi.
+- `/faq`: halaman tunggal daftar FAQ aktif terurut `sort_order`, `id`; item nonaktif 404/tersembunyi.
 
 ### Blog — `/blog` (route `blog.*`, `Front\BlogController`)
 
@@ -39,7 +47,8 @@
 
 - `PostResource`: form 4 tab — Content (title, slug auto saat create, excerpt, RichEditor), Media (featured_image + og_image, editor crop 16:9, output WebP fixed-size), SEO (meta_title, meta_description, canonical_url, noindex), Publish (status `PostStatus`, published_at, kategori, is_featured, reading_time read-only). Tabel: filter status/kategori/featured/trashed, bulk publish/unpublish, Preview (signed URL), soft delete + restore/force.
 - `CategoryResource`: CRUD + field SEO; hapus diblokir `CategoryPolicy` bila masih dipakai post (termasuk trashed untuk forceDelete).
-- `ManageHomeContent` (halaman Filament, grup navigasi `Content`): form dinamis dari `home_contents` per `group`; bulk update transaksional; key di luar DB diabaikan.
+- `ManageHomeContent` (halaman Filament, grup navigasi `Content`): form dinamis dari `home_contents` per `group`; `hero_video_id` tervalidasi; `about_body` RichEditor; konten HTML disanitasi; bulk update transaksional; key di luar DB diabaikan.
+- `ServiceResource`, `ClientResource`, `ProjectResource`, `FaqResource` (grup Content): CRUD dengan slug otomatis/validasi, konten RichEditor tersanitasi, toggle aktif (Project juga featured), urutan, relasi klien, soft delete/restore/force delete, search/filter.
 - Widget: `BlogStatsWidget`, `LatestPostsWidget` (5 post terbaru).
 - Auth panel: login, password reset, profile. `/login` & `/dashboard` hanya redirect ke panel. `[existing]`
 
@@ -49,14 +58,16 @@ Keputusan pengguna (2026-11-28): CMS akan diperluas agar mengelola Clients, Proj
 
 | Area | Kondisi saat ini | Status |
 |---|---|---|
-| Clients | Section summary + fallback `home_contents` saja | `[planned]` |
-| Projects | Idem | `[planned]` |
-| FAQ | Idem | `[planned]` |
+| Clients | CRUD `ClientResource`, tabel `clients`, halaman index/detail + proyek terkait | `[existing]` (Fase B, 2026-12-27) |
+| Projects | CRUD `ProjectResource`, tabel `projects` dengan relasi klien, halaman index/detail | `[existing]` (Fase B, 2026-12-27) |
+| FAQ | CRUD `FaqResource`, tabel `faqs`, halaman `/faq` terurut | `[existing]` (Fase B, 2026-12-27) |
+| Services | CRUD `ServiceResource`, tabel `services`, kartu beranda + index/detail | `[existing]` (Fase B, 2026-12-27) |
 | YouTube ID | Dikelola via `home_contents.hero_video_id`; field `ID Video YouTube` di `ManageHomeContent`; fallback `zuEcnUWsWg0` | `[existing]` (Fase A STEP 3) |
-| Navigation | Menu publik statis `$publicMenu` di `components/public-layout.blade.php` | `[planned]` |
+| About Us | Halaman `/about` memakai `about_title`, `about_text`, RichEditor `about_body` | `[existing]` (Fase B, 2026-12-27) |
+| Navigation | Menu publik statis `$publicMenu` di `components/public-layout.blade.php` | `[planned]` (Fase C) |
 
-- Clients/Projects/FAQ/Navigation belum memiliki migration, model, seeder, atau Filament resource khusus. YouTube ID tidak memerlukan tabel baru karena memakai `home_contents` key-value.
-- Desain detail Fase B/C (skema, resource, UX) belum ditetapkan — detail lebih lanjut = pembahasan berikutnya dengan pengguna, bukan klaim dari repo.
+- Navigation CMS masih menunggu desain skema/resource Fase C. Area lainnya sudah memiliki tabel/resource/halaman.
+- Sort order kini tersedia pada Service/Client/Project/FAQ (menyelesaikan pending decision `sort_order`).
 
 ## 5. Batasan yang Terasa ke Pengguna [existing]
 

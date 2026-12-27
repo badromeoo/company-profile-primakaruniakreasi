@@ -1,9 +1,20 @@
 # Active Context — Company Profile
 
-> Terakhir diperbarui: **2026-12-27** (Fase A STEP 3 `hero_video_id` selesai dan terverifikasi; branch `feat-cms-home-content-video`).
+> Terakhir diperbarui: **2026-12-27** (Fase B detail pages + CMS relasional selesai dan terverifikasi; branch `feat-cms-detail-pages`).
 > Legenda status: lihat `projectbrief.md`.
 
-## Fase Aktif — Fase A STEP 3: CMS Hero Video ID (2026-12-27) [existing]
+## Fase Aktif — Fase B Detail Pages & CMS Relasional (2026-12-27) [existing]
+
+- Branch `feat-cms-detail-pages` dibuat dari `3b128a3`; seluruh perubahan fase ini belum di-commit/push.
+- Migration/model/factory/seeder additive baru: `services`, `clients`, `projects` (FK `client_id` nullable `nullOnDelete`), `faqs`. Semua model memakai `#[Fillable]`, `casts()`, soft delete; Service/Client/Project memakai `HasSEO` dan `scopeActive()`.
+- `HomeContentSeeder` menambah `about_body` (group `about`) sehingga total **26 row**; `ManageHomeContent` menampilkan `about_body` sebagai `RichEditor`. Sanitasi HTML dipusatkan di `App\Support\ContentSanitizer` dan dipakai oleh `PostObserver`, mutator konten Service/Client/Project, serta penyimpanan `about_body`.
+- Filament resource baru di group Content: `ServiceResource` (Layanan), `ClientResource` (Klien), `ProjectResource` (Proyek), `FaqResource` (FAQ). Form tervalidasi (slug lowercase/hyphen unik, URL, sort_order, toggle aktif/featured, relasi klien), tabel search/filter soft delete/restore/force delete.
+- Route publik baru (slug binding): `services.index/show`, `clients.index/show` (menampilkan proyek terkait), `projects.index/show`, `about`, `faq.index`. Item nonaktif → 404. Menu publik dan seluruh CTA “Selengkapnya” beranda diarahkan ke halaman khusus; section Services beranda memakai Service aktif dengan fallback key `service_*`; sitemap mencakup halaman/record aktif.
+- Test baru `DetailPagesFrontTest`, `DetailPagesAdminTest`, `DetailPagesSeederTest` + update test HomeContent/sitemap: full suite via `docker compose run --rm test` **95 tests / 464 assertions lulus**. `npm run build` sukses (`app-By3XinQg.css`, 28.02 kB); Pint dan `git diff --check` lulus.
+- Runtime Docker sudah di-rebuild: migration + seeder baru berjalan pada volume SQLite; `/`, `/services`, `/services/web-development`, `/clients`, `/clients/nusantara-sehat`, `/projects`, `/projects/portal-layanan-nusantara-sehat`, `/about`, `/faq` → **200**; slug tak dikenal → 404. Database: 26 home content, 3 service, 3 client, 3 project, 5 FAQ. Container `app` dibiarkan aktif.
+- Belum dikerjakan: Fase C Navigation CMS, Fase A STEP 4 preview admin opsional, visual browser E2E/upload admin interaktif/MariaDB live.
+
+## Fase Sebelumnya — Fase A STEP 3: CMS Hero Video ID (2026-12-27) [existing]
 
 - `HomeContentSeeder` menambah row additive `hero_video_id = zuEcnUWsWg0` pada group `hero`; total seeder 24 → **25 row**. Re-run tetap `firstOrCreate` sehingga tidak menimpa nilai yang diedit admin. Tidak ada migration baru karena `home_contents` key-value.
 - `ManageHomeContent` memberi field `hero_video_id` label baru `ID Video YouTube` (Bahasa Indonesia), `TextInput`, `maxLength(11)`, regex `/^[A-Za-z0-9_-]{11}$/`, pesan validasi khusus, dan helper text bahwa field kosong memakai video default. Field lain mempertahankan perilaku lama.
@@ -17,7 +28,7 @@
 - `.dockerignore` mengecualikan `.git`, `.env*` (kecuali `.env.example`), `vendor`, `node_modules`, aset build/Filament host, log/cache, upload storage, dan file SQLite lokal. Inspeksi image mengonfirmasi `.env`, `.git`, `node_modules`, dan database lokal tidak ikut; asset Vite/Filament dan `vendor/autoload.php` tersedia.
 - `Dockerfile` multi-stage: Composer vendor untuk scanning Tailwind, stage Node 24 membangun asset Vite, final PHP 8.4 dengan extension termasuk GD/EXIF/intl/zip/SQLite, lalu Composer install penuh. Entrypoint membuat `.env`/APP_KEY, menjalankan migration + seeder SQLite, dan storage link bila `RUN_MIGRATIONS=true`; serve memakai `--no-reload` agar environment Compose tidak diganti isi `.env`.
 - `docker-compose.yml`: service `app` memetakan port `8000`, database SQLite persisten di named volume `app-data` (`/var/lib/app/database.sqlite`), upload persisten di `storage-data`. Service `test` berprofile `testing` memakai SQLite `:memory:` sehingga test tidak menyentuh database web.
-- Verifikasi: container `app` aktif; `/`, `/blog`, `/admin/cms/login`, `/sitemap.xml`, `/feed` → 200; `/login` → 302; asset Vite → 200. Database berisi 25 `home_contents` (termasuk `hero_video_id`), 3 kategori, 6 post, 2 user (1 admin). `docker compose run --rm test` → **80 tests / 353 assertions lulus** dan jumlah row database web tidak berubah.
+- Verifikasi runtime terbaru (setelah Fase B): container `app` aktif; `/`, `/services`, `/services/web-development`, `/clients`, `/clients/nusantara-sehat`, `/projects`, `/projects/portal-layanan-nusantara-sehat`, `/about`, `/faq`, `/blog`, `/admin/cms/login`, `/sitemap.xml`, `/feed` → 200; `/login` → 302; asset Vite → 200. Database berisi 26 `home_contents`, 3 service, 3 client, 3 project, 5 FAQ, 3 kategori, 6 post, 2 user (1 admin). `docker compose run --rm test` → **95 tests / 464 assertions lulus** dan jumlah row database web tidak berubah.
 - Akses lokal: `http://localhost:8000` dan panel `http://localhost:8000/admin/cms/login`. Container dibiarkan aktif untuk pengecekan pengguna.
 
 ## Fase Sebelumnya — Finalisasi Validasi Blog & Optimasi Gambar (2026-12-27)
@@ -78,30 +89,28 @@ Ringkasan; detail di `progress.md` dan `Memory.md`:
 
 ## 3. Status Git & Branch [existing] (diaudit 2026-12-27)
 
-- Branch aktif: `feat-cms-home-content-video` @ `3bb66cf`, sinkron dengan `origin/feat-cms-home-content-video`; branch dibuat dari lokal `develop` @ `691685e` (16 commit di depan `origin/develop`).
-- `feat-blog` @ `9aaa8f2` berisi pembaruan Memory Bank setelah audit (1 commit di depan `origin/feat-blog`).
-- Commit `3fc9a42` (`merge: feat-blog into develop`) menutup merge TAHAP 3; merge sudah selesai.
-- Commit `691685e` (`chore(ci): add docker-compose support for testing`) menambahkan `Dockerfile` dan `docker-compose.yml`; branch aktif dibuat dari commit ini.
-- Commit `edc2ddf` memuat 17 file finalisasi light-only, validasi post, optimasi gambar, test, dan Memory Bank.
-- Commit `2aa3e26` memuat Fase A STEP 1+2; commit `1a11ec9` memuat AI rules dan Memory Bank.
-- Working tree bersih setelah commit fitur/Docker `3bb66cf` dan sinkronisasi Memory Bank ini. `.env`, `vendor/`, `node_modules`, build, SQLite, dan asset Filament tetap ignored. Perubahan formatting `public-layout.blade.php` yang merusak token class dibatalkan sebelum push; file kembali ke versi commit.
+- Branch aktif: `feat-cms-detail-pages`, dibuat dari `feat-cms-home-content-video` @ `3b128a3`; perubahan Fase B detail pages belum di-commit/push.
+- Branch `feat-cms-home-content-video` @ `3b128a3` sudah sinkron dengan `origin/feat-cms-home-content-video`; `develop` lokal tetap `691685e`.
+- `feat-blog` @ `9aaa8f2` berisi pembaruan Memory Bank setelah audit; commit `3fc9a42` menutup merge TAHAP 3 ke `develop`.
+- Commit `691685e` menambahkan Docker Compose awal; commit `3bb66cf` memuat STEP 3 hero video + runtime Docker multi-stage; `3b128a3` sinkronisasi dokumentasi.
+- Working tree saat ini berisi fitur detail pages, CMS relasional, test, dan pembaruan Memory Bank (belum di-commit). `.env`, `vendor/`, `node_modules`, build, SQLite, dan asset Filament tetap ignored.
 
 ## 4. Keputusan & Pekerjaan Terbuka
 
-- `[existing]` **CMS expanded — YouTube ID**: selesai sebagai Fase A STEP 3 (`hero_video_id`).
-- `[planned]` **CMS expanded Fase B/C** — Clients, Projects, FAQ, Navigation masih memerlukan desain skema/resource.
-- `[planned]` Halaman detail Services / Our Clients / Projects / About Us / FAQ.
+- `[existing]` **CMS expanded**: YouTube ID (STEP 3), Services, Clients, Projects, FAQ, About Us selesai pada Fase B.
+- `[planned]` **CMS expanded Fase C** — Navigation CMS masih statis.
 - `[planned]` Fase A STEP 4 preview admin (opsional).
 - `[pending-decision]` `composer remove laravel/breeze` — paket terpasang, route/view sudah dihapus.
-- `[pending-decision]` Kolom `sort_order` untuk urutan kartu layanan (saat ini urut `id`).
 - `[pending-decision]` Panel/landing terpisah bila kelak ada user non-admin.
+- `[existing]` Sort order tersedia pada Service/Client/Project/FAQ (menutup pending decision urutan).
+- Belum terverifikasi: visual browser E2E, upload admin interaktif, MariaDB live.
 
 ## 5. Langkah Berikutnya yang Disarankan
 
-1. Review dan commit implementasi Fase A STEP 3 + pembaruan Memory Bank pada `feat-cms-home-content-video`.
-2. Implementasikan Fase A STEP 4 preview admin bila pengguna menginginkannya (opsional).
-3. Diskusikan desain CMS expanded Fase B/C: skema Clients/Projects/FAQ dan model Navigation.
-4. Susun halaman detail serta rencana TASK 4 bertahap mengikuti pola TASK1–3 (STEP per STEP + konfirmasi).
+1. Review dan commit implementasi Fase B detail pages + pembaruan Memory Bank pada `feat-cms-detail-pages`, lalu push branch.
+2. Implementasikan Fase C Navigation CMS (menu publik dari database).
+3. Implementasikan Fase A STEP 4 preview admin bila diperlukan (opsional).
+4. Siapkan checklist production: ganti akun dummy, konfigurasi mail, `APP_URL`, build asset, migrasi/seed deployment.
 
 ## 6. Sumber Informasi
 
