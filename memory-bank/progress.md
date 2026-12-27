@@ -51,7 +51,7 @@ Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C 
 - HTTP live Docker 2026-12-27: `/`, `/services`, `/services/web-development`, `/clients`, `/clients/nusantara-sehat`, `/projects`, `/projects/portal-layanan-nusantara-sehat`, `/about`, `/faq`, `/blog`, `/admin/cms/login`, `/sitemap.xml`, `/feed` → **200**; `/login` → **302**; asset Vite → **200**. Slug tak dikenal → 404. Bukan visual browser E2E; upload admin interaktif belum diuji.
 - `route:list --except-vendor` → **35 route** (home, sitemap, feed, 8 route detail pages, 4 blog, redirect login/dashboard, resource/pages Filament) — snapshot 2026-12-27.
 - Schema MariaDB dibaca via Boost — snapshot historis. Verifikasi live terbaru memakai SQLite lokal/Docker dan tidak menyentuh MariaDB.
-- `origin/feat-blog` = `edc2ddf`; `feat-blog` lokal 1 commit di depan. `feat-cms-home-content-video` + `origin` di `3b128a3`; branch aktif `feat-cms-detail-pages` berisi perubahan belum di-commit.
+- `origin/feat-blog` = `edc2ddf`; `feat-blog` lokal 1 commit di depan. `feat-cms-home-content-video` + `origin` di `3b128a3`; branch aktif `feat-cms-detail-pages` @ `ebd250d` sinkron dengan `origin`.
 - `vite.config.js`/`postcss.config.js` → build Tailwind lewat PostCSS; `@tailwindcss/vite` tak terpakai.
 
 ## 5. Known Limitations (distilasi)
@@ -92,7 +92,7 @@ Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C 
 - Filament resource group Content: `ServiceResource`, `ClientResource`, `ProjectResource`, `FaqResource`; validasi slug lowercase/hyphen unik, URL, sort_order, toggle aktif/featured, relasi klien, filter trashed/restore/force delete. `[existing]`
 - `ContentSanitizer` diekstrak dari PostObserver; dipakai Post, mutator Service/Client/Project, dan `about_body` di `ManageHomeContent` (RichEditor). `HomeContentSeeder` 25 → 26 row. `[existing]`
 - Route/index/detail + slug binding, menu publik + CTA beranda, sitemap dinamis; item nonaktif 404. View baru `services`, `clients`, `projects`, `about`, `faq`. `[existing]`
-- Test baru Front/Admin/Seeder + update HomeContent/Sitemap: targeted dan full suite **95 tests / 464 assertions lulus** via Docker Compose; Pint, build, `git diff --check` lulus. Live Docker endpoints verified 200. Belum di-commit/push pada `feat-cms-detail-pages`. `[existing]`
+- Test baru Front/Admin/Seeder + update HomeContent/Sitemap: targeted dan full suite **95 tests / 464 assertions lulus** via Docker Compose; Pint, build, `git diff --check` lulus. Live Docker endpoints verified 200. Committed @ `ebd250d` dan di-push ke `origin/feat-cms-detail-pages`. `[existing]`
 
 ## 7. Catatan Fase Setup Memory Bank (2026-11-28)
 

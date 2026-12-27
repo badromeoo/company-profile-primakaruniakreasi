@@ -5,7 +5,7 @@
 
 ## Fase Aktif — Fase B Detail Pages & CMS Relasional (2026-12-27) [existing]
 
-- Branch `feat-cms-detail-pages` dibuat dari `3b128a3`; seluruh perubahan fase ini belum di-commit/push.
+- Branch `feat-cms-detail-pages` dibuat dari `3b128a3`; seluruh perubahan fase ini sudah **committed @ `ebd250d` dan di-push** ke `origin/feat-cms-detail-pages`.
 - Migration/model/factory/seeder additive baru: `services`, `clients`, `projects` (FK `client_id` nullable `nullOnDelete`), `faqs`. Semua model memakai `#[Fillable]`, `casts()`, soft delete; Service/Client/Project memakai `HasSEO` dan `scopeActive()`.
 - `HomeContentSeeder` menambah `about_body` (group `about`) sehingga total **26 row**; `ManageHomeContent` menampilkan `about_body` sebagai `RichEditor`. Sanitasi HTML dipusatkan di `App\Support\ContentSanitizer` dan dipakai oleh `PostObserver`, mutator konten Service/Client/Project, serta penyimpanan `about_body`.
 - Filament resource baru di group Content: `ServiceResource` (Layanan), `ClientResource` (Klien), `ProjectResource` (Proyek), `FaqResource` (FAQ). Form tervalidasi (slug lowercase/hyphen unik, URL, sort_order, toggle aktif/featured, relasi klien), tabel search/filter soft delete/restore/force delete.
@@ -63,7 +63,7 @@ Execution plan Fase A 4 STEP sudah direview pengguna; STEP dieksekusi satu per s
 
 - **STEP 1 selesai (2026-11-29)**: `HomeContentSeeder` `updateOrCreate` → `firstOrCreate` (additive — re-run seeder tidak menimpa konten hasil edit admin; trade-off: perbaikan teks dummy di kode seeder hanya berlaku untuk instalasi fresh). Test regresi baru `test_reseeding_does_not_overwrite_admin_edited_content` (content_value + group dipertahankan). Verifikasi: `HomeContentSeederTest` 3 test / 8 assertions lulus; full suite **69 tests / 281 assertions lulus**; `vendor/bin/pint --dirty --format agent` lulus; git diff 2 file (+27/−1). Status: **committed @ `2aa3e26`** (bersama STEP 2, 2026-11-29). `[existing]`
 - **STEP 2 selesai (2026-11-29)**: 8 key section summary masuk `HomeContentSeeder` dengan nilai dummy = fallback existing `home.blade.php` — `clients_title`/`clients_text` (group `clients`), `projects_title`/`projects_text` (`projects`), `blog_title`/`blog_text` (`blog`), `faq_title`/`faq_text` (`faq`). Keputusan pengguna: `blog_title` = `Blog` — dampak diterima: `BlogController::index` ikut membaca key ini sehingga judul blog index (H1 + meta title) berubah "Blog & Insight" → "Blog". Total seeder 16 → 24 row. Test: 4 count assertion 16 → 24 (3 di `HomeContentSeederTest`, 1 di `FilamentHomeContentTest`) + test baru `test_section_summary_rows_are_seeded_with_public_fallback_values` (mengunci 8 mapping key → group → nilai persis); test idempotensi STEP 1 dipertahankan tanpa pelemahan. Batasan pengguna: tanpa seeding MariaDB dev (tetap 16 row di dev), tanpa commit, tanpa scope STEP 3–4. Verifikasi: `HomeContentSeederTest` 4 test / 18 assertions; `FilamentHomeContentTest` 6/30; `HomeControllerTest` 5/35; full suite **70 tests / 291 assertions lulus**; `vendor/bin/pint --dirty --format agent` lulus. Status: **committed @ `2aa3e26`** (2026-11-29). `[existing]`
-- **STEP 3 selesai (2026-12-27)**: `hero_video_id` end-to-end — seeder additive (total 25 row), TextInput tervalidasi di `ManageHomeContent`, rendering dinamis + fallback di beranda, test regresi; full suite **80 tests / 353 assertions lulus**. Belum di-commit. `[existing]`
+- **STEP 3 selesai (2026-12-27)**: `hero_video_id` end-to-end — seeder additive (total 25 row saat fase tersebut), TextInput tervalidasi di `ManageHomeContent`, rendering dinamis + fallback di beranda, test regresi; full suite **80 tests / 353 assertions lulus**; kemudian committed @ `3bb66cf`. `[existing]`
 - **STEP 4 preview admin**: belum diimplementasikan (opsional). `[planned]`
 
 ## 1. Fase Sebelumnya — Setup Cline & Memory Bank (2026-11-28) [existing]
@@ -89,11 +89,11 @@ Ringkasan; detail di `progress.md` dan `Memory.md`:
 
 ## 3. Status Git & Branch [existing] (diaudit 2026-12-27)
 
-- Branch aktif: `feat-cms-detail-pages`, dibuat dari `feat-cms-home-content-video` @ `3b128a3`; perubahan Fase B detail pages belum di-commit/push.
+- Branch aktif: `feat-cms-detail-pages` @ `ebd250d`, sinkron dengan `origin/feat-cms-detail-pages`; dibuat dari `feat-cms-home-content-video` @ `3b128a3`.
 - Branch `feat-cms-home-content-video` @ `3b128a3` sudah sinkron dengan `origin/feat-cms-home-content-video`; `develop` lokal tetap `691685e`.
 - `feat-blog` @ `9aaa8f2` berisi pembaruan Memory Bank setelah audit; commit `3fc9a42` menutup merge TAHAP 3 ke `develop`.
 - Commit `691685e` menambahkan Docker Compose awal; commit `3bb66cf` memuat STEP 3 hero video + runtime Docker multi-stage; `3b128a3` sinkronisasi dokumentasi.
-- Working tree saat ini berisi fitur detail pages, CMS relasional, test, dan pembaruan Memory Bank (belum di-commit). `.env`, `vendor/`, `node_modules`, build, SQLite, dan asset Filament tetap ignored.
+- Working tree bersih setelah commit fitur `ebd250d` dan sinkronisasi Memory Bank ini. `.env`, `vendor/`, `node_modules`, build, SQLite, dan asset Filament tetap ignored.
 
 ## 4. Keputusan & Pekerjaan Terbuka
 

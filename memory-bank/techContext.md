@@ -61,8 +61,8 @@ Catatan versi `[unverified]` (historis): `symfony/html-sanitizer` dipin `^7.4` a
 
 ## 7. Git & Environment Agent [existing] (status Git diaudit 2026-12-27)
 
-- Branch aktif: `feat-cms-detail-pages` dibuat dari `feat-cms-home-content-video` @ `3b128a3`; seluruh implementasi detail pages + Memory Bank belum di-commit/push. `feat-cms-home-content-video` @ `3b128a3` sinkron dengan `origin`; `develop` lokal tetap `691685e` (16 commit di depan `origin/develop`).
-- `origin/feat-blog` = `edc2ddf`; `origin/develop` belum memuat rangkaian lokal terbaru. Working tree berisi fitur detail pages, CMS relasional, dan sinkronisasi Memory Bank.
+- Branch aktif: `feat-cms-detail-pages` @ `ebd250d`, sinkron dengan `origin/feat-cms-detail-pages`; dibuat dari `feat-cms-home-content-video` @ `3b128a3`. `develop` lokal tetap `691685e` (16 commit di depan `origin/develop`).
+- `origin/feat-blog` = `edc2ddf`; `origin/develop` belum memuat rangkaian lokal terbaru. Working tree bersih setelah commit `ebd250d` dan sinkronisasi Memory Bank.
 - Environment verifikasi: Docker Compose service `app` (PHP 8.4 Alpine, GD/EXIF/intl/zip/SQLite, asset Vite multi-stage, SQLite named volume) berjalan di `http://localhost:8000`; service `test` berprofile `testing` menjalankan full suite dengan SQLite in-memory. Node 24.15.0 + npm 11.12.1 tersedia di host.
 - Remote `origin`: GitHub `badromeoo/company-profile-primakaruniakreasi`.
 - Konvensi commit branch ini: `feat(blog): …`, `fix(blog): …`, `refactor(admin): …`.
