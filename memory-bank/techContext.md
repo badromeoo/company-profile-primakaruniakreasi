@@ -41,7 +41,7 @@ Catatan versi `[unverified]` (historis): `symfony/html-sanitizer` dipin `^7.4` a
 - PHPUnit 12.5 (bukan Pest); jalankan `php artisan test --compact` atau `vendor/bin/phpunit`.
 - `phpunit.xml`: `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`, session/cache/mail/queue `array`, `BCRYPT_ROUNDS=4` — test **tidak menyentuh MariaDB dev**. `[existing]` (diverifikasi 2026-11-28)
 - Trait `LazilyRefreshDatabase` untuk test seeder. `[unverified]` (historis)
-- Snapshot terakhir: **76 tests / 332 assertions lulus** — verifikasi 2026-12-27 pada working tree `feat-blog` @ `1a11ec9` + dark mode removal + validasi post/optimasi gambar yang belum commit; Pint dan `npm run build` juga lulus. Snapshot sebelumnya: 70/291 (2026-11-29), 68/279 (2026-11-28); bukan jaminan status berkelanjutan. HTTP live 2026-12-27 tidak terverifikasi karena MariaDB lokal dan server `localhost:8000` tidak aktif.
+- Verifikasi runtime 2026-12-27: **76 tests / 332 assertions lulus** melalui Docker PHP 8.4.29 dengan SQLite in-memory; `npm run build` sukses (`app-BVIGs89_.css` 22.84 kB, `app-BvRk9kiK.js` 0.00 kB). HTTP live SQLite lokal juga berhasil untuk beranda, blog, detail artikel, sitemap, RSS, dan login Filament; asset Vite 200. Ini bukan visual browser E2E dan upload admin interaktif belum diuji. Snapshot historis sebelumnya: 76/332 sebelum commit `edc2ddf`, 70/291 (2026-11-29), 68/279 (2026-11-28).
 
 ## 5. Perintah & Tooling [existing]
 
@@ -57,9 +57,9 @@ Catatan versi `[unverified]` (historis): `symfony/html-sanitizer` dipin `^7.4` a
 - `config/feed.php` — feed `/feed`, bahasa `id-ID`, view `feed::rss`. File ada: `[existing]`; nilai isi: `[unverified]` (historis).
 - `config/filesystems.php` — disk `public` `'url' => '/storage'` (relatif, same-origin; memperbaiki preview FilePond Filament). `[existing]` (diverifikasi 2026-11-28)
 
-## 7. Git & Environment Agent [existing] (diverifikasi 2026-11-28)
+## 7. Git & Environment Agent [existing] (status Git diaudit ulang 2026-12-27)
 
-- Lokal `feat-blog` = `1a11ec9`; `origin/feat-blog` = `1a11ec9` (**sinkron** — `2aa3e26` & `1a11ec9` sudah di-push); 12 commit di depan `origin/develop`; branch lain: `develop`, `main`, `origin/main`.
+- Lokal `feat-blog` = `edc2ddf`; `origin/feat-blog` = `edc2ddf` (**sinkron** menurut ref remote lokal). HEAD 13 commit di depan `origin/develop`; snapshot audit sebelum sinkronisasi Memory Bank menunjukkan working tree bersih. Branch lokal yang tersedia: `feat-blog` dan `main`; `develop` tersedia sebagai `origin/develop`.
 - Remote `origin`: GitHub `badromeoo/company-profile-primakaruniakreasi`.
 - Konvensi commit branch ini: `feat(blog): …`, `fix(blog): …`, `refactor(admin): …`.
 - File tooling agent: `AGENTS.md`/`CLAUDE.md` (isi guidelines identik), `.mcp.json`, `boost.json`, `opencode.json`, `.ai/rules/` (8 rule path-scoped), `.clinerules/`, `memory-bank/` — tiga direktori terakhir masuk repository via commit `chore(docs)` (2026-11-29).

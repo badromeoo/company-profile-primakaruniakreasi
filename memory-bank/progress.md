@@ -40,14 +40,16 @@ Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C 
 - Implementasi: `tailwind.config.js` → `darkMode: 'class'` (sebelumnya default `media`); seluruh utilitas `dark:*` dihapus dari 6 view publik (83 baris); vendor pagination Laravel/Livewire tidak disentuh — sisa `dark:`-nya inert (tidak ada mekanisme `.dark` di `<html>`). `[existing]`
 - Test: assertion breadcrumb `BlogControllerTest::test_category_page_shows_home_blog_category_breadcrumb` (satu-satunya literal `dark:` di `tests/`) disesuaikan ke markup light-only; ditemukan lewat gate test suite (69/70) — scan inventaris awal tidak memasukkan literal `dark:`. `[existing]`
 - Verifikasi 2026-11-29: token multiset proof 6/6; `npm run build` sukses — bundle CSS tanpa `prefers-color-scheme`; full suite **70 tests / 291 assertions lulus**; pint **lulus**; visual verification manual **oleh pengguna** lulus. `[existing]`
-- Status: **belum di-stage/commit** (8 file modified). `[existing]`
+- Status Git terkini: perubahan fase ini sudah disertakan dalam commit `edc2ddf` bersama validasi post/optimasi gambar dan telah tersedia di `origin/feat-blog`. `[existing]`
 
-## 4. Verifikasi Terkini [existing] (snapshot 2026-11-28 & 2026-11-29)
+## 4. Verifikasi Terkini [existing] (runtime diverifikasi ulang 2026-12-27)
 
-- `php artisan test --compact` → **76 tests / 332 assertions lulus** — verifikasi terbaru 2026-12-27 pada working tree `feat-blog` @ `1a11ec9` + dark mode removal + validasi post/optimasi gambar yang belum commit; Pint dan `npm run build` lulus. Snapshot sebelumnya: 70/291 (2026-11-29), 70/291 @ `2aa3e26`, 68/279 @ `0d48c10` (2026-11-28); bukan jaminan status berkelanjutan. HTTP live terbaru belum terverifikasi karena MariaDB lokal dan server tidak aktif.
-- `route:list --except-vendor` → 15 route sesuai desain (tanpa route Breeze).
-- Schema MariaDB dibaca via Boost — konsisten dengan migrasi.
-- `origin/feat-blog` = `1a11ec9` — sinkron dengan lokal (`2aa3e26` + `1a11ec9` di-push); 12 commit di depan `origin/develop`. (Per 2026-11-28 branch sudah di-push hingga `0d48c10`; berbeda dari catatan `Memory.md` 2026-11-25.)
+- `php artisan test --compact` → **76 tests / 332 assertions lulus** melalui Docker PHP 8.4.29 dengan SQLite in-memory. Hasil ini sama dengan snapshot historis sebelum commit `edc2ddf`; snapshot lebih lama: 70/291 (2026-11-29), 70/291 @ `2aa3e26`, 68/279 @ `0d48c10` (2026-11-28).
+- `npm run build` → sukses dengan Node 24.15.0: `app-BVIGs89_.css` 22.84 kB dan `app-BvRk9kiK.js` 0.00 kB. `npm ci` dan `composer install` mengikuti lockfile tanpa mengubah dependency manifest/lockfile.
+- HTTP live dengan SQLite lokal + session/cache array: `/`, `/blog`, `/sitemap.xml`, `/feed`, `/admin/cms/login` → **200**; `/login` → **302**; satu detail artikel dan kedua asset Vite → **200**. JSON-LD `BlogPosting`, brand, embed YouTube, dan marker sitemap/RSS terverifikasi via response. Bukan visual browser E2E; upload admin interaktif belum diuji. Server sementara sudah dihentikan.
+- `route:list --except-vendor` → 15 route sesuai desain (tanpa route Breeze) — snapshot historis.
+- Schema MariaDB dibaca via Boost — konsisten dengan migrasi; snapshot historis. Verifikasi live terbaru memakai SQLite lokal dan tidak menyentuh MariaDB.
+- `origin/feat-blog` = `edc2ddf` — sinkron dengan lokal; HEAD 13 commit di depan `origin/develop`. Snapshot audit sebelum sinkronisasi dokumentasi menunjukkan working tree bersih.
 - `vite.config.js`/`postcss.config.js` → build Tailwind lewat PostCSS; `@tailwindcss/vite` tak terpakai.
 
 ## 5. Known Limitations (distilasi)
@@ -67,19 +69,20 @@ Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C 
 - Reset password memakai notification Filament → butuh konfigurasi mail valid di production. `[unverified]` (historis)
 - `APP_URL` harus benar di production untuk OG image/sitemap absolut. `[unverified]` (historis)
 - Fix FilePond memakai CSS `:has()` — butuh browser modern. `[unverified]` (historis)
-- Test suite lulus = snapshot terbaru 2026-12-27 (**76/332**, working tree @ `1a11ec9` + finalisasi yang belum commit); snapshot 70/291 (2026-11-29) dan 68/279 (2026-11-28) historis — bukan jaminan status berkelanjutan. `[existing]`
+- Test suite lulus = runtime 2026-12-27 (**76 tests / 332 assertions**) dan snapshot historis sebelum commit `edc2ddf` dengan angka sama; snapshot 70/291 (2026-11-29) dan 68/279 (2026-11-28) — bukan jaminan status berkelanjutan. `[existing]`
 
 ## 6. Planned & Pending
 
-- `[planned]` Commit finalisasi light-only + validasi post + optimasi gambar (17 file) — verifikasi suite/build selesai, menunggu persetujuan pengguna.
+- `[existing]` Finalisasi light-only + validasi post + optimasi gambar (17 file) sudah committed @ `edc2ddf` dan tersedia di `origin/feat-blog`.
+- `[planned]` Review/commit sinkronisasi status Git di Memory Bank.
 - `[planned]` **CMS expanded** — Clients, Projects, FAQ, YouTube ID, Navigation (keputusan pengguna 2026-11-28; belum ada implementasi di repo).
-- `[planned]` **Fase A STEP 3–4** — `hero_video_id` end-to-end + validasi TextInput, preview admin (opsional); menunggu persetujuan pengguna.
+- `[planned]` **Fase A STEP 3–4** — `hero_video_id` end-to-end + validasi TextInput, preview admin (opsional); menunggu implementasi.
 - `[planned]` Halaman detail Services / Our Clients / Projects / About Us / FAQ.
-- `[planned]` Merge `feat-blog` → `develop` (`--no-ff`, menunggu konfirmasi pengguna).
+- `[planned]` Merge `feat-blog` → `develop` (`--no-ff`), setelah verifikasi dan konfirmasi pengguna.
 - `[pending-decision]` `composer remove laravel/breeze`.
 - `[pending-decision]` Kolom `sort_order` kartu layanan.
 - `[pending-decision]` Panel/landing terpisah untuk user non-admin.
-- `[unverified]` Verifikasi HTTP live historis (mis. `GET /` 200, embed YouTube) tidak diulang sesi ini; hanya dicek via test suite.
+- `[existing]` Verifikasi runtime 2026-12-27 lulus: 76/332 test, build sukses, HTTP live beranda/blog/detail/sitemap/RSS/login Filament 200, aset Vite 200. `[planned]` Visual browser E2E, upload admin interaktif, dan uji MariaDB live masih belum dilakukan.
 
 ## 7. Catatan Fase Setup Memory Bank (2026-11-28)
 
@@ -97,5 +100,5 @@ Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C 
 - `ImageOptimizer`: target 300 KiB dengan kualitas WebP tertinggi yang muat; exact-size WebP oversize ikut dikompresi ulang tanpa mengubah dimensi. Best-effort: quality 0 yang masih oversize tetap mengembalikan output terkecil. `[existing]`
 - Test baru `FilamentPostValidationTest` (5 test) + satu kasus optimizer; upload tests disesuaikan dengan alt valid. Semua test baru terbukti gagal sebelum implementasi lalu lulus setelahnya. `[existing]`
 - Verifikasi: targeted 15/94; full suite **76 tests / 332 assertions lulus**; Pint lulus; `npm run build` sukses (`app-D8QK9Jgr.css` 26.92 kB); `git diff --check` bersih; CSS tanpa `prefers-color-scheme`. `[existing]`
-- HTTP live belum terverifikasi: MariaDB `127.0.0.1:3307` connection refused dan `localhost:8000` tidak aktif; service/env tidak diubah. `[existing]`
-- Status: belum commit; digabung dalam working tree dengan penghapusan dark mode publik (17 file total termasuk 1 test baru). `[existing]`
+- HTTP live pada fase sebelum runtime Docker belum terverifikasi: MariaDB `127.0.0.1:3307` connection refused dan `localhost:8000` tidak aktif; service/env tidak diubah. Verifikasi runtime Docker 2026-12-27 kemudian lulus dengan SQLite lokal (lihat §4). `[existing]`
+- Status: 17 file fase ini dan penghapusan dark mode sudah committed @ `edc2ddf` serta tersedia di `origin/feat-blog`. Sinkronisasi status Memory Bank setelah audit Git menjadi perubahan dokumentasi terpisah yang belum di-commit. `[existing]`
