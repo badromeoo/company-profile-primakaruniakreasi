@@ -122,6 +122,17 @@ class ManageHomeContent extends Page
 
     private function contentField(HomeContent $content): TextInput|Textarea
     {
+        if ($content->section_key === 'hero_video_id') {
+            return TextInput::make($content->section_key)
+                ->label('ID Video YouTube')
+                ->maxLength(11)
+                ->regex('/^[A-Za-z0-9_-]{11}$/')
+                ->validationMessages([
+                    'regex' => 'ID video YouTube harus terdiri dari 11 karakter dan hanya boleh berisi huruf, angka, tanda hubung, atau garis bawah.',
+                ])
+                ->helperText('Kosongkan untuk memakai video default.');
+        }
+
         $field = Str::contains($content->section_key, ['text', 'subtitle', 'description'])
             ? Textarea::make($content->section_key)->rows(3)
             : TextInput::make($content->section_key);

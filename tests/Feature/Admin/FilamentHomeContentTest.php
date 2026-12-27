@@ -46,6 +46,8 @@ class FilamentHomeContentTest extends TestCase
             ->assertSee('Hero Section')
             ->assertSee('About Section')
             ->assertSee('Hero Title')
+            ->assertSee('ID Video YouTube')
+            ->assertSee('zuEcnUWsWg0')
             ->assertSee('Grow Your Business With Digital Solutions That Work')
             ->assertSee('Save Changes');
     }
@@ -60,6 +62,7 @@ class FilamentHomeContentTest extends TestCase
         Livewire::test(ManageHomeContent::class)
             ->fillForm([
                 'hero_title' => 'Updated Hero Title',
+                'hero_video_id' => 'dQw4w9WgXcQ',
                 'about_text' => 'Updated about text for the company profile.',
                 'cta_button_text' => 'Contact Us Today',
             ])
@@ -71,6 +74,11 @@ class FilamentHomeContentTest extends TestCase
         $this->assertDatabaseHas('home_contents', [
             'section_key' => 'hero_title',
             'content_value' => 'Updated Hero Title',
+            'group' => 'hero',
+        ]);
+        $this->assertDatabaseHas('home_contents', [
+            'section_key' => 'hero_video_id',
+            'content_value' => 'dQw4w9WgXcQ',
             'group' => 'hero',
         ]);
         $this->assertDatabaseHas('home_contents', [
@@ -98,7 +106,7 @@ class FilamentHomeContentTest extends TestCase
             ->call('save')
             ->assertHasNoFormErrors();
 
-        $this->assertDatabaseCount('home_contents', 24);
+        $this->assertDatabaseCount('home_contents', 25);
         $this->assertDatabaseMissing('home_contents', [
             'section_key' => 'unknown_section_key',
         ]);
@@ -106,6 +114,42 @@ class FilamentHomeContentTest extends TestCase
             'section_key' => 'hero_title',
             'content_value' => 'Title With Unknown Key',
         ]);
+    }
+
+    public function test_invalid_hero_video_id_is_rejected_without_changing_saved_value(): void
+    {
+        $this->seed(HomeContentSeeder::class);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin);
+
+        Livewire::test(ManageHomeContent::class)
+            ->fillForm(['hero_video_id' => 'dQw4w9WgXc!'])
+            ->call('save')
+            ->assertHasFormErrors(['hero_video_id' => ['regex']]);
+
+        $this->assertSame(
+            'zuEcnUWsWg0',
+            HomeContent::query()->where('section_key', 'hero_video_id')->value('content_value'),
+        );
+    }
+
+    public function test_admin_can_clear_hero_video_id_to_use_the_default_video(): void
+    {
+        $this->seed(HomeContentSeeder::class);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin);
+
+        Livewire::test(ManageHomeContent::class)
+            ->fillForm(['hero_video_id' => null])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(
+            '',
+            HomeContent::query()->where('section_key', 'hero_video_id')->value('content_value'),
+        );
     }
 
     public function test_home_content_values_are_limited_to_5000_characters(): void

@@ -1,6 +1,6 @@
 # Project Brief — Company Profile (PRIMA Karunia Kreasi)
 
-> Terakhir diperbarui: 2026-11-29.
+> Terakhir diperbarui: 2026-12-27.
 > Legenda status: `[existing]` = ada di source/repo dan/atau terverifikasi langsung · `[planned]` = target pengembangan, belum selesai · `[assumption]` = inferensi tanpa dasar eksplisit di repo · `[unverified]` = klaim historis (umumnya dari `Memory.md`) yang belum diverifikasi ulang · `[pending-decision]` = menunggu keputusan pengguna. Keterangan "(diverifikasi 2026-11-28)" menandai pemeriksaan langsung sesi ini.
 
 ## 1. Identitas
@@ -13,22 +13,23 @@
 
 1. Halaman company profile dinamis yang bisa dikelola admin (TAHAP 1). `[existing]`
 2. Tampilan publik berkualitas: branding, background global, preloader, video, navbar, font & tipografi (TAHAP 2). `[existing]`
-3. Blog dengan alur editorial di admin dan SEO organik lengkap (TAHAP 3). `[existing]` — STEP 0–6 selesai; merge `develop` masih `[planned]`.
-4. **CMS expanded**: memperluas CMS untuk mengelola **Clients, Projects, FAQ, YouTube ID, dan Navigation**. Keputusan pengguna (2026-11-28), belum diimplementasikan. `[planned]`
+3. Blog dengan alur editorial di admin dan SEO organik lengkap (TAHAP 3). `[existing]` — STEP 0–6 selesai; `feat-blog` sudah di-merge ke `develop` (`3fc9a42`).
+4. **CMS expanded**: memperluas CMS untuk mengelola **Clients, Projects, FAQ, YouTube ID, dan Navigation**. YouTube ID selesai sebagai Fase A STEP 3; Clients, Projects, FAQ, dan Navigation masih `[planned]`.
 
 ## 3. Cakupan Existing (ringkas; detail di `productContext.md`)
 
-- Beranda dinamis dari tabel `home_contents` (key–value per section, bisa diedit admin). `[existing]`
+- Beranda dinamis dari tabel `home_contents` (key–value per section, bisa diedit admin), termasuk `hero_video_id` dengan fallback default. `[existing]`
 - Blog publik: index/show/category + preview draft via signed URL. `[existing]`
 - Admin tunggal: panel Filament `cms` di `/admin/cms` — satu-satunya UI admin & auth. `[existing]`
 - SEO organik: meta/OG/Twitter/canonical, JSON-LD, `sitemap.xml`, RSS `/feed`, redirect 301 slug lama. `[existing]`
-- Test suite: 70 tests / 291 assertions lulus (verifikasi 2026-11-29, `feat-blog` @ `2aa3e26`); snapshot sebelumnya 68/279 (2026-11-28 @ `0d48c10`). `[existing]`
+- Test suite: 80 tests / 353 assertions lulus (verifikasi 2026-12-27 via Docker Compose pada branch `feat-cms-home-content-video`); snapshot sebelumnya 76/332 (`edc2ddf`), 70/291 (2026-11-29), 68/279 (2026-11-28). `[existing]`
 
 ## 4. Target Pengembangan (Planned)
 
-- **CMS expanded** (Clients, Projects, FAQ, YouTube ID, Navigation) — keputusan pengguna. Belum ada migration, model, seeder, atau Filament resource untuk area ini (dicek 2026-11-28). Catatan repo: `home.blade.php` memuat komentar TODO "pindahkan ID video ke `home_contents` (`hero_video_id`)" yang selaras dengan butir YouTube ID. `[planned]`
+- **CMS expanded**: Clients, Projects, FAQ, dan Navigation masih memerlukan desain skema/resource; YouTube ID sudah selesai sebagai `hero_video_id` pada `home_contents`. `[planned]` (kecuali YouTube ID `[existing]`)
 - Halaman detail Services / Our Clients / Projects / About Us / FAQ (saat ini anchor `#…` + komentar TODO `route()` di `home.blade.php`). `[planned]`
-- Finalisasi TAHAP 3: merge `feat-blog` → `develop` (`--no-ff`), menunggu konfirmasi pengguna. `[planned]`
+- Fase A STEP 4 preview admin bersifat opsional. `[planned]`
+- Finalisasi TAHAP 3 merge `feat-blog` → `develop` sudah selesai (`3fc9a42`). `[existing]`
 
 ## 5. Di Luar Scope TAHAP 3 (catatan)
 

@@ -33,6 +33,8 @@ Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C 
 - Verifikasi 2026-11-29 (STEP 2): `HomeContentSeederTest` **4 test / 18 assertions**, `FilamentHomeContentTest` **6/30**, `HomeControllerTest` **5/35** lulus; full suite **70 tests / 291 assertions lulus** (baseline 69/281 → +1 test, +10 assertion); `vendor/bin/pint --dirty --format agent` **lulus**. MariaDB dev **tidak di-seed** (tetap 16 row, batasan pengguna); tanpa commit; tanpa file di luar 3 file plan + memory bank. `[existing]`
 - **Commit `2aa3e26`** (2026-11-29): `feat(cms): seed section summaries, make reseeding additive` — memuat STEP 1+2 (3 file, +130/−4); staging diverifikasi sebelum commit. `[existing]`
 - **Commit `1a11ec9`** (2026-11-29): `chore(docs): add AI rules, Cline workflow, and memory bank` — memuat 15 file dokumentasi; **kedua commit telah di-push** ke `origin/feat-blog` (oleh pengguna). `[existing]`
+- **STEP 3 selesai (2026-12-27)**: CMS hero video ID end-to-end di branch `feat-cms-home-content-video` — row additive `hero_video_id` (`zuEcnUWsWg0`, group `hero`) membuat total seeder **25 row**; `ManageHomeContent` memvalidasi TextInput 11 karakter `/^[A-Za-z0-9_-]{11}$/` dengan pesan Indonesia dan mengizinkan kosong untuk fallback; `home.blade.php` membaca key tersebut dengan fallback ID default. Test seeder/admin/beranda ditambah; targeted **19/104 lulus**, full suite **80 tests / 353 assertions lulus** via Docker Compose, Pint dan build sukses. Belum di-commit. `[existing]`
+- **STEP 4 preview admin**: belum diimplementasikan (opsional). `[planned]`
 
 ## 3. Penghapusan Dark Mode Public Website (2026-11-29)
 
@@ -44,12 +46,12 @@ Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C 
 
 ## 4. Verifikasi Terkini [existing] (runtime diverifikasi ulang 2026-12-27)
 
-- `php artisan test --compact` → **76 tests / 332 assertions lulus** melalui Docker PHP 8.4.29 dengan SQLite in-memory. Hasil ini sama dengan snapshot historis sebelum commit `edc2ddf`; snapshot lebih lama: 70/291 (2026-11-29), 70/291 @ `2aa3e26`, 68/279 @ `0d48c10` (2026-11-28).
-- `npm run build` → sukses dengan Node 24.15.0: `app-BVIGs89_.css` 22.84 kB dan `app-BvRk9kiK.js` 0.00 kB. `npm ci` dan `composer install` mengikuti lockfile tanpa mengubah dependency manifest/lockfile.
-- HTTP live dengan SQLite lokal + session/cache array: `/`, `/blog`, `/sitemap.xml`, `/feed`, `/admin/cms/login` → **200**; `/login` → **302**; satu detail artikel dan kedua asset Vite → **200**. JSON-LD `BlogPosting`, brand, embed YouTube, dan marker sitemap/RSS terverifikasi via response. Bukan visual browser E2E; upload admin interaktif belum diuji. Server sementara sudah dihentikan.
+- `php artisan test --compact` → full suite **80 tests / 353 assertions lulus** via `docker compose run --rm app php artisan test --compact` setelah Fase A STEP 3; targeted test terdampak **19/104 lulus**. Baseline sebelum STEP 3: 76/332 (`edc2ddf`), lalu historis 70/291 (2026-11-29), 70/291 @ `2aa3e26`, 68/279 @ `0d48c10` (2026-11-28).
+- `npm run build` → sukses dengan Node 24.15.0: `app-D8QK9Jgr.css` 26.92 kB dan `app-BvRk9kiK.js` 0.00 kB. `npm ci` dan `composer install` mengikuti lockfile tanpa mengubah dependency manifest/lockfile; Docker Compose service `app` memakai PHP 8.4 + SQLite test.
+- HTTP live sebelum STEP 3 dengan SQLite lokal + session/cache array: `/`, `/blog`, `/sitemap.xml`, `/feed`, `/admin/cms/login` → **200**; `/login` → **302**; satu detail artikel dan kedua asset Vite → **200**. JSON-LD `BlogPosting`, brand, embed YouTube, dan marker sitemap/RSS terverifikasi via response. Perilaku video dinamis/fallback STEP 3 diverifikasi via feature test. Bukan visual browser E2E; upload admin interaktif belum diuji. Server sementara sudah dihentikan.
 - `route:list --except-vendor` → 15 route sesuai desain (tanpa route Breeze) — snapshot historis.
 - Schema MariaDB dibaca via Boost — konsisten dengan migrasi; snapshot historis. Verifikasi live terbaru memakai SQLite lokal dan tidak menyentuh MariaDB.
-- `origin/feat-blog` = `edc2ddf` — sinkron dengan lokal; HEAD 13 commit di depan `origin/develop`. Snapshot audit sebelum sinkronisasi dokumentasi menunjukkan working tree bersih.
+- `origin/feat-blog` = `edc2ddf`; `feat-blog` lokal 1 commit di depan. `develop` dan branch aktif `feat-cms-home-content-video` berada di `691685e`, 16 commit di depan `origin/develop` menurut ref lokal.
 - `vite.config.js`/`postcss.config.js` → build Tailwind lewat PostCSS; `@tailwindcss/vite` tak terpakai.
 
 ## 5. Known Limitations (distilasi)
@@ -69,20 +71,20 @@ Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C 
 - Reset password memakai notification Filament → butuh konfigurasi mail valid di production. `[unverified]` (historis)
 - `APP_URL` harus benar di production untuk OG image/sitemap absolut. `[unverified]` (historis)
 - Fix FilePond memakai CSS `:has()` — butuh browser modern. `[unverified]` (historis)
-- Test suite lulus = runtime 2026-12-27 (**76 tests / 332 assertions**) dan snapshot historis sebelum commit `edc2ddf` dengan angka sama; snapshot 70/291 (2026-11-29) dan 68/279 (2026-11-28) — bukan jaminan status berkelanjutan. `[existing]`
+- Test suite lulus = runtime 2026-12-27 setelah STEP 3 (**80 tests / 353 assertions** via Docker Compose); baseline sebelum STEP 3 76/332 (`edc2ddf`), historis 70/291 (2026-11-29) dan 68/279 (2026-11-28) — bukan jaminan status berkelanjutan. `[existing]`
 
 ## 6. Planned & Pending
 
 - `[existing]` Finalisasi light-only + validasi post + optimasi gambar (17 file) sudah committed @ `edc2ddf` dan tersedia di `origin/feat-blog`.
-- `[planned]` Review/commit sinkronisasi status Git di Memory Bank.
-- `[planned]` **CMS expanded** — Clients, Projects, FAQ, YouTube ID, Navigation (keputusan pengguna 2026-11-28; belum ada implementasi di repo).
-- `[planned]` **Fase A STEP 3–4** — `hero_video_id` end-to-end + validasi TextInput, preview admin (opsional); menunggu implementasi.
+- `[existing]` Dokumentasi Memory Bank sudah committed @ `9aaa8f2`; `feat-blog` sudah di-merge ke `develop` via `3fc9a42`; Docker Compose masuk `691685e`.
+- `[existing]` **Fase A STEP 3** — `hero_video_id` end-to-end + validasi TextInput selesai di branch `feat-cms-home-content-video`; belum di-commit.
+- `[planned]` **Fase A STEP 4** — preview admin (opsional).
+- `[planned]` **CMS expanded Fase B/C** — Clients, Projects, FAQ, Navigation; YouTube ID sudah selesai.
 - `[planned]` Halaman detail Services / Our Clients / Projects / About Us / FAQ.
-- `[planned]` Merge `feat-blog` → `develop` (`--no-ff`), setelah verifikasi dan konfirmasi pengguna.
 - `[pending-decision]` `composer remove laravel/breeze`.
 - `[pending-decision]` Kolom `sort_order` kartu layanan.
 - `[pending-decision]` Panel/landing terpisah untuk user non-admin.
-- `[existing]` Verifikasi runtime 2026-12-27 lulus: 76/332 test, build sukses, HTTP live beranda/blog/detail/sitemap/RSS/login Filament 200, aset Vite 200. `[planned]` Visual browser E2E, upload admin interaktif, dan uji MariaDB live masih belum dilakukan.
+- `[existing]` Verifikasi runtime 2026-12-27: full suite 80/353 lulus via Docker Compose, build sukses, targeted 19/104 lulus. HTTP live sebelumnya untuk beranda/blog/detail/sitemap/RSS/login Filament 200, aset Vite 200. `[planned]` Visual browser E2E, upload admin interaktif, dan uji MariaDB live masih belum dilakukan.
 
 ## 7. Catatan Fase Setup Memory Bank (2026-11-28)
 
@@ -101,4 +103,11 @@ Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C 
 - Test baru `FilamentPostValidationTest` (5 test) + satu kasus optimizer; upload tests disesuaikan dengan alt valid. Semua test baru terbukti gagal sebelum implementasi lalu lulus setelahnya. `[existing]`
 - Verifikasi: targeted 15/94; full suite **76 tests / 332 assertions lulus**; Pint lulus; `npm run build` sukses (`app-D8QK9Jgr.css` 26.92 kB); `git diff --check` bersih; CSS tanpa `prefers-color-scheme`. `[existing]`
 - HTTP live pada fase sebelum runtime Docker belum terverifikasi: MariaDB `127.0.0.1:3307` connection refused dan `localhost:8000` tidak aktif; service/env tidak diubah. Verifikasi runtime Docker 2026-12-27 kemudian lulus dengan SQLite lokal (lihat §4). `[existing]`
-- Status: 17 file fase ini dan penghapusan dark mode sudah committed @ `edc2ddf` serta tersedia di `origin/feat-blog`. Sinkronisasi status Memory Bank setelah audit Git menjadi perubahan dokumentasi terpisah yang belum di-commit. `[existing]`
+- Status: 17 file fase ini dan penghapusan dark mode sudah committed @ `edc2ddf` serta tersedia di `origin/feat-blog`. Sinkronisasi status Memory Bank setelah audit Git sudah committed @ `9aaa8f2` dan di-merge ke `develop` via `3fc9a42`. `[existing]`
+
+## 10. Docker Web Runtime (2026-12-27)
+
+- `.dockerignore` ditambahkan untuk mengecualikan secret/env lokal, `.git`, `vendor`, `node_modules`, artefak build/Filament host, log/cache, upload storage, dan SQLite lokal. Image inspection memastikan secret/artefak host tidak terbawa; asset Vite/Filament dan vendor hasil build tersedia.
+- `Dockerfile` menjadi multi-stage (Composer vendor untuk Tailwind, Node 24 build Vite, final PHP 8.4 dengan GD/EXIF/intl/zip/SQLite). `docker-entrypoint.sh` membuat `.env` + APP key, menjalankan migration/seeder SQLite saat `RUN_MIGRATIONS=true`, dan storage link.
+- `docker-compose.yml`: service `app` di port 8000 dengan named volume DB (`/var/lib/app/database.sqlite`) dan storage upload; service `test` berprofile `testing` memakai SQLite in-memory agar test tidak menyentuh DB web.
+- Verifikasi 2026-12-27: container aktif; `/`, `/blog`, `/admin/cms/login`, `/sitemap.xml`, `/feed` → 200, `/login` → 302, asset Vite → 200; DB berisi 25 `home_contents`, 3 kategori, 6 post, 2 user/1 admin. `docker compose run --rm test` → **80 tests / 353 assertions lulus** dan DB web tidak berubah. `[existing]`

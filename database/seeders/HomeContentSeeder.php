@@ -34,6 +34,11 @@ class HomeContentSeeder extends Seeder
                 'group' => 'hero',
             ],
             [
+                'section_key' => 'hero_video_id',
+                'content_value' => 'zuEcnUWsWg0',
+                'group' => 'hero',
+            ],
+            [
                 'section_key' => 'about_title',
                 'content_value' => 'A Trusted Partner For Your Digital Growth',
                 'group' => 'about',

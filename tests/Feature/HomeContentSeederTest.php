@@ -15,10 +15,15 @@ class HomeContentSeederTest extends TestCase
     {
         $this->seed(HomeContentSeeder::class);
 
-        $this->assertDatabaseCount('home_contents', 24);
+        $this->assertDatabaseCount('home_contents', 25);
         $this->assertDatabaseHas('home_contents', [
             'section_key' => 'hero_title',
             'content_value' => 'Grow Your Business With Digital Solutions That Work',
+            'group' => 'hero',
+        ]);
+        $this->assertDatabaseHas('home_contents', [
+            'section_key' => 'hero_video_id',
+            'content_value' => 'zuEcnUWsWg0',
             'group' => 'hero',
         ]);
         $this->assertDatabaseHas('home_contents', [
@@ -101,7 +106,7 @@ class HomeContentSeederTest extends TestCase
         $this->seed(HomeContentSeeder::class);
         $this->seed(HomeContentSeeder::class);
 
-        $this->assertDatabaseCount('home_contents', 24);
+        $this->assertDatabaseCount('home_contents', 25);
     }
 
     public function test_reseeding_does_not_overwrite_admin_edited_content(): void
@@ -122,6 +127,6 @@ class HomeContentSeederTest extends TestCase
             'content_value' => 'Admin Edited Hero Title',
             'group' => 'hero_revised',
         ]);
-        $this->assertDatabaseCount('home_contents', 24);
+        $this->assertDatabaseCount('home_contents', 25);
     }
 }

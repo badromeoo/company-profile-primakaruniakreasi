@@ -1,6 +1,6 @@
 # Product Context — Company Profile (PRIMA Karunia Kreasi)
 
-> Terakhir diperbarui: 2026-11-29. Legenda status: lihat `projectbrief.md`.
+> Terakhir diperbarui: 2026-12-27. Legenda status: lihat `projectbrief.md`.
 
 ## 1. Peran Pengguna
 
@@ -15,7 +15,7 @@
 - Teks dari `home_contents` (map `section_key => content_value`); fallback statis di view bila row absen (sengaja berbeda dari dummy seeder agar teruji). Klarifikasi (2026-11-29): nilai seed 16 key inti tidak selalu identik dengan fallback view; 8 key section summary Fase A STEP 2 (`clients_*`, `projects_*`, `blog_*`, `faq_*`) sengaja memakai nilai identik dengan fallback `home.blade.php`. `[existing]`
 - Urutan section: hero → `#services` → `#clients` → `#projects` → `#blog` → `#about` → `#faq` → `#contact`. `[existing]`
 - Kartu layanan generik dari key `service_*_title` dipasangkan dengan `service_*_description`. `[existing]`
-- Video hero: embed `youtube-nocookie.com` dengan ID **hardcode** `zuEcnUWsWg0` di `home.blade.php` (`@php($youtubeVideoId = ...)`); ada komentar TODO repo untuk memindahkannya ke `home_contents` (`hero_video_id`). `[existing]` — CMS-managed YouTube ID: `[planned]` (CMS expanded).
+- Video hero: embed `youtube-nocookie.com` dan tautan YouTube membaca `hero_video_id` dari `home_contents`; fallback ke `zuEcnUWsWg0` bila row absen atau kosong. Admin mengelola lewat field `ID Video YouTube` pada `ManageHomeContent` dengan validasi 11 karakter. `[existing]` (2026-12-27)
 - Section `#blog` sudah menuju `route('blog.index')`; section lain (Services, Clients, Projects, About, FAQ) masih anchor `#…` + TODO `route()` karena halaman detail belum ada. `[planned]` (halaman detail)
 - Section Clients/Projects/FAQ memakai fallback `home_contents` (`clients_title`, `clients_text`, dst.) tanpa migration khusus. `[existing]`
 - CTA memakai `mailto:` dari `config('mail.from.address')`. `[existing]`
@@ -43,20 +43,20 @@
 - Widget: `BlogStatsWidget`, `LatestPostsWidget` (5 post terbaru).
 - Auth panel: login, password reset, profile. `/login` & `/dashboard` hanya redirect ke panel. `[existing]`
 
-## 4. CMS Expanded — Target Pengembangan [planned]
+## 4. CMS Expanded — Status [existing/planned]
 
-Keputusan pengguna (2026-11-28): CMS akan diperluas agar mengelola:
+Keputusan pengguna (2026-11-28): CMS akan diperluas agar mengelola Clients, Projects, FAQ, YouTube ID, dan Navigation.
 
 | Area | Kondisi saat ini | Status |
 |---|---|---|
 | Clients | Section summary + fallback `home_contents` saja | `[planned]` |
 | Projects | Idem | `[planned]` |
 | FAQ | Idem | `[planned]` |
-| YouTube ID | Hardcode `zuEcnUWsWg0` di `home.blade.php`; TODO repo mengarah ke `home_contents` (`hero_video_id`) | `[planned]` |
+| YouTube ID | Dikelola via `home_contents.hero_video_id`; field `ID Video YouTube` di `ManageHomeContent`; fallback `zuEcnUWsWg0` | `[existing]` (Fase A STEP 3) |
 | Navigation | Menu publik statis `$publicMenu` di `components/public-layout.blade.php` | `[planned]` |
 
-- Belum ada migration, model, seeder, atau Filament resource untuk area-area ini (dicek 2026-11-28).
-- Desain detail (skema, resource, UX) belum ditetapkan — selain catatan TODO di atas, tidak ada spesifikasi teknis lain di repo yang bisa dikutip. Detail lebih lanjut = pembahasan berikutnya dengan pengguna, bukan klaim dari repo.
+- Clients/Projects/FAQ/Navigation belum memiliki migration, model, seeder, atau Filament resource khusus. YouTube ID tidak memerlukan tabel baru karena memakai `home_contents` key-value.
+- Desain detail Fase B/C (skema, resource, UX) belum ditetapkan — detail lebih lanjut = pembahasan berikutnya dengan pengguna, bukan klaim dari repo.
 
 ## 5. Batasan yang Terasa ke Pengguna [existing]
 

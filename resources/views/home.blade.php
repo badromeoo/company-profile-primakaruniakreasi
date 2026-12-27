@@ -2,8 +2,11 @@
 
 <main class="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 lg:gap-8 lg:px-8 lg:py-14">
             <section id="hero" class="rounded-3xl bg-white/20 p-8 shadow-sm ring-1 ring-white/60 backdrop-blur-sm sm:p-12 lg:p-16">
-                {{-- TODO: pindahkan ID video ke home_contents (hero_video_id) bila ingin dikelola lewat CMS. --}}
-                @php($youtubeVideoId = 'zuEcnUWsWg0')
+                @php
+                    $youtubeVideoId = filled($contents['hero_video_id'] ?? null)
+                        ? $contents['hero_video_id']
+                        : 'zuEcnUWsWg0';
+                @endphp
 
                 <div class="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-12">
                     <div>

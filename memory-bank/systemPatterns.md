@@ -36,8 +36,8 @@
 - **`blog:optimize-images`** (`OptimizeBlogImages`, opsi `--dry-run`): konversi file lama dengan dimensi tetap.
 - **`RedirectLegacyPostSlug`**: middleware 301 slug lama sebelum implicit binding. Perilaku runtime: `[unverified]` (historis); class ada: `[existing]`.
 - **`SeoTitle::withoutSuffix()`**: cegah suffix brand ganda pada `meta_title`.
-- **`ManageHomeContent`** (Filament Page, API v4 `form(Schema)`/`content(Schema)`): Section per `group` berjudul `Str::headline($group).' Section'`; `Textarea rows(3)` untuk key mengandung `text|subtitle|description`, sisanya `TextInput`; semua `maxLength(5000)`; label `Str::headline()`; `save()` = `array_intersect_key` terhadap `section_key` existing + `DB::transaction` + update `content_value` per key; notifikasi "Home page content saved successfully.".
-- **Seeder idempotent + additive**: `HomeContentSeeder` (**24 row sejak Fase A STEP 2, 2026-11-29** — 16 inti + 8 section summary `clients_*`/`projects_*`/`blog_*`/`faq_*` dengan nilai dummy = fallback existing `home.blade.php`; `blog_title` = `Blog` sesuai keputusan pengguna, sehingga `BlogController::index` kini membaca key ini dan judul blog index berubah dari fallback kode "Blog & Insight" → "Blog"; `firstOrCreate` by `section_key` sejak Fase A STEP 1, 2026-11-29 — re-run hanya menambah row yang belum ada dan tidak menimpa konten hasil edit admin; sebelumnya `updateOrCreate`), `CategorySeeder` (by slug), `PostSeeder` (6 post: 4 published/1 scheduled/1 draft, by slug), `DatabaseSeeder` (`firstOrCreate` user + admin; tanpa `WithoutModelEvents` agar observer berjalan). Pola kode: `[existing]` (diverifikasi 2026-11-29).
+- **`ManageHomeContent`** (Filament Page, API v4 `form(Schema)`/`content(Schema)`): Section per `group` berjudul `Str::headline($group).' Section'`; `Textarea rows(3)` untuk key mengandung `text|subtitle|description`; `hero_video_id` mendapat `TextInput` khusus label `ID Video YouTube`, `maxLength(11)`, regex `/^[A-Za-z0-9_-]{11}$/`, pesan validasi Indonesia, helper fallback kosong; field lain `TextInput` `maxLength(5000)` dengan label `Str::headline()`; `save()` = `array_intersect_key` terhadap `section_key` existing + `DB::transaction` + update `content_value` per key; notifikasi "Home page content saved successfully.". `[existing]` (2026-12-27)
+- **Seeder idempotent + additive**: `HomeContentSeeder` (**25 row sejak Fase A STEP 3, 2026-12-27** — 16 inti + 8 section summary `clients_*`/`projects_*`/`blog_*`/`faq_*` + `hero_video_id` pada group `hero` dengan default `zuEcnUWsWg0`; nilai summary = fallback existing `home.blade.php`, `blog_title` = `Blog`; `firstOrCreate` by `section_key` — re-run hanya menambah row yang belum ada dan tidak menimpa konten hasil edit admin), `CategorySeeder` (by slug), `PostSeeder` (6 post: 4 published/1 scheduled/1 draft, by slug), `DatabaseSeeder` (`firstOrCreate` user + admin; tanpa `WithoutModelEvents` agar observer berjalan). `[existing]` (2026-12-27)
 - **Factory**: `PostFactory` (state `published()`/`scheduled()`), `CategoryFactory`, `UserFactory::admin()`; memakai `Model::unguard` sehingga `is_admin` tidak masuk `#[Fillable]`. `[unverified]` (historis).
 
 ## 5. Pola Frontend [existing]
@@ -52,14 +52,20 @@
 - Komponen `post-card`: gambar dengan dimensi + `loading="lazy"` + alt fallback, kategori, `<time datetime>`, excerpt `line-clamp-3`, reading time. `[unverified]` (historis, detail atribut)
 - Tailwind content deterministik: `./resources/views/**/*.blade.php` + view pagination vendor; `storage/framework/views` dilepas. `[unverified]` (historis)
 
-## 6. Pola yang Sengaja Tidak Ada [existing]
+## 6. Docker Development Runtime [existing] (2026-12-27)
+
+- Image multi-stage: stage Composer vendor menyediakan file vendor untuk scanning Tailwind; stage Node 24 menjalankan `npm ci` + `npm run build`; image final PHP 8.4 Alpine memasang extension aplikasi, Composer dependencies, asset Vite, dan asset Filament. `.dockerignore` mencegah `.env`, `.git`, `vendor`, `node_modules`, database, log, dan asset generated host masuk build context.
+- `docker-entrypoint.sh` menyiapkan `.env` + APP key; bila `RUN_MIGRATIONS=true`, entrypoint membuat file SQLite, menjalankan migration + seeder, dan storage link sebelum `exec` command. Compose `app` memakai `php artisan serve --no-reload` agar environment container tidak ditimpa isi `.env`; DB dan upload berada di named volume. Service `test` terpisah memaksa SQLite in-memory.
+- Pola ini adalah runtime lokal/demo; konfigurasi production tetap memakai web server dan database terkelola di luar image.
+
+## 7. Pola yang Sengaja Tidak Ada [existing]
 
 - Tags/komentar/pencarian/multi-bahasa (di luar scope TASK 3).
 - Kolom `sort_order` layanan — urutan kartu mengikuti `id`.
 - Pipeline resize generik di luar fixed-size upload.
 - Role/permission selain `is_admin`.
 
-## 7. Sumber Informasi
+## 8. Sumber Informasi
 
 - Source dibaca langsung 2026-11-28: `PostObserver`, `ImageOptimizer`, `ManageHomeContent`, `HomeContent`, `BlogController`, `Post`, `AdminPanelProvider`, `routes/web.php`, `phpunit.xml`, `vite.config.js`, `postcss.config.js`, `font-links.blade.php`.
 - Grep view 2026-11-28: YouTube ID hardcode, 5 TODO `route()` + 1 TODO video, fallback keys, `$publicMenu`.

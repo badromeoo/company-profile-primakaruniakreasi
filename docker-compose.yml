@@ -1,8 +1,31 @@
 services:
   app:
+    image: company-profile-primakaruniakreasi:local
     build: .
-    volumes:
-      - .:/app
+    ports:
+      - "8000:8000"
     environment:
-      - DB_CONNECTION=sqlite
-      - DB_DATABASE=/app/database/database.sqlite
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/lib/app/database.sqlite
+      RUN_MIGRATIONS: "true"
+    volumes:
+      - app-data:/var/lib/app
+      - storage-data:/app/storage/app/public
+
+  test:
+    image: company-profile-primakaruniakreasi:local
+    build: .
+    profiles: ["testing"]
+    environment:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+      RUN_MIGRATIONS: "false"
+    command: ["php", "artisan", "test", "--compact"]
+
+volumes:
+  app-data:
+  storage-data:

@@ -41,15 +41,17 @@ Catatan versi `[unverified]` (historis): `symfony/html-sanitizer` dipin `^7.4` a
 - PHPUnit 12.5 (bukan Pest); jalankan `php artisan test --compact` atau `vendor/bin/phpunit`.
 - `phpunit.xml`: `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`, session/cache/mail/queue `array`, `BCRYPT_ROUNDS=4` — test **tidak menyentuh MariaDB dev**. `[existing]` (diverifikasi 2026-11-28)
 - Trait `LazilyRefreshDatabase` untuk test seeder. `[unverified]` (historis)
-- Verifikasi runtime 2026-12-27: **76 tests / 332 assertions lulus** melalui Docker PHP 8.4.29 dengan SQLite in-memory; `npm run build` sukses (`app-BVIGs89_.css` 22.84 kB, `app-BvRk9kiK.js` 0.00 kB). HTTP live SQLite lokal juga berhasil untuk beranda, blog, detail artikel, sitemap, RSS, dan login Filament; asset Vite 200. Ini bukan visual browser E2E dan upload admin interaktif belum diuji. Snapshot historis sebelumnya: 76/332 sebelum commit `edc2ddf`, 70/291 (2026-11-29), 68/279 (2026-11-28).
+- Verifikasi runtime 2026-12-27: **80 tests / 353 assertions lulus** via Docker Compose (PHP 8.4, SQLite in-memory); targeted `FilamentHomeContentTest` + `HomeControllerTest` + `HomeContentSeederTest` 19/104 lulus; `npm run build` sukses (`app-D8QK9Jgr.css` 26.92 kB, `app-BvRk9kiK.js` 0.00 kB). Verifikasi HTTP live sebelumnya juga berhasil untuk beranda, blog, detail artikel, sitemap, RSS, dan login Filament; aset Vite 200. Ini bukan visual browser E2E dan upload admin interaktif belum diuji. Snapshot historis: 76/332 (`edc2ddf`), 70/291 (2026-11-29), 68/279 (2026-11-28).
 
 ## 5. Perintah & Tooling [existing]
 
+- Docker dev/web: `docker compose up -d --build` → `http://localhost:8000`; `docker compose logs -f app`; `docker compose down` (named volume aman); data DB/uploads ada di volume `app-data`/`storage-data`.
+- Docker test terisolasi: `docker compose run --rm test` (SQLite in-memory, tidak menyentuh DB web). Full suite terakhir 80/353 lulus.
 - `php artisan blog:optimize-images [--dry-run]` — konversi file gambar lama ke WebP fixed-size.
 - `php artisan filament:upgrade` — wajib saat deploy (aset Filament tidak di-commit).
-- `php artisan storage:link` — symlink `public/storage` → `storage/app/public` (dibutuhkan gambar post).
+- `php artisan storage:link` — symlink `public/storage` → `storage/app/public` (dibutuhkan gambar post; sudah dibuat di entrypoint/image).
 - `vendor/bin/pint --dirty --format agent` — format PHP setelah edit.
-- Dev: `composer run dev` / `npm run dev`; produksi: `npm run build`.
+- Dev host: `composer run dev` / `npm run dev`; produksi: `npm run build`.
 
 ## 6. Konfigurasi Kustom [existing]
 
@@ -57,9 +59,11 @@ Catatan versi `[unverified]` (historis): `symfony/html-sanitizer` dipin `^7.4` a
 - `config/feed.php` — feed `/feed`, bahasa `id-ID`, view `feed::rss`. File ada: `[existing]`; nilai isi: `[unverified]` (historis).
 - `config/filesystems.php` — disk `public` `'url' => '/storage'` (relatif, same-origin; memperbaiki preview FilePond Filament). `[existing]` (diverifikasi 2026-11-28)
 
-## 7. Git & Environment Agent [existing] (status Git diaudit ulang 2026-12-27)
+## 7. Git & Environment Agent [existing] (status Git diaudit 2026-12-27)
 
-- Lokal `feat-blog` = `edc2ddf`; `origin/feat-blog` = `edc2ddf` (**sinkron** menurut ref remote lokal). HEAD 13 commit di depan `origin/develop`; snapshot audit sebelum sinkronisasi Memory Bank menunjukkan working tree bersih. Branch lokal yang tersedia: `feat-blog` dan `main`; `develop` tersedia sebagai `origin/develop`.
+- Branch aktif: `feat-cms-home-content-video` @ `691685e`, sama dengan lokal `develop`; `develop` 16 commit di depan `origin/develop` menurut ref lokal. `feat-blog` @ `9aaa8f2` sudah di-merge ke `develop` lewat `3fc9a42`, lalu dokumentasi Memory Bank masuk `9aaa8f2` dan konfigurasi Docker (`Dockerfile`, `docker-compose.yml`) masuk `691685e`.
+- `origin/feat-blog` = `edc2ddf`; `origin/develop` belum memuat rangkaian lokal terbaru. Working tree saat ini memuat implementasi Fase A STEP 3, setup Docker web runtime (`.dockerignore`, entrypoint, Dockerfile/Compose), dan pembaruan Memory Bank yang belum di-commit.
+- Environment verifikasi: Docker Compose service `app` (PHP 8.4 Alpine, GD/EXIF/intl/zip/SQLite, asset Vite multi-stage, SQLite named volume) berjalan di `http://localhost:8000`; service `test` berprofile `testing` menjalankan full suite dengan SQLite in-memory. Node 24.15.0 + npm 11.12.1 tersedia di host.
 - Remote `origin`: GitHub `badromeoo/company-profile-primakaruniakreasi`.
 - Konvensi commit branch ini: `feat(blog): …`, `fix(blog): …`, `refactor(admin): …`.
 - File tooling agent: `AGENTS.md`/`CLAUDE.md` (isi guidelines identik), `.mcp.json`, `boost.json`, `opencode.json`, `.ai/rules/` (8 rule path-scoped), `.clinerules/`, `memory-bank/` — tiga direktori terakhir masuk repository via commit `chore(docs)` (2026-11-29).

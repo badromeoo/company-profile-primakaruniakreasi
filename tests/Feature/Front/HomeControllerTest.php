@@ -76,6 +76,39 @@ class HomeControllerTest extends TestCase
             ->assertDontSee('Grow Your Business With Digital Solutions That Work');
     }
 
+    public function test_home_page_uses_the_hero_video_id_from_home_content(): void
+    {
+        $this->seed(HomeContentSeeder::class);
+
+        HomeContent::query()
+            ->where('section_key', 'hero_video_id')
+            ->update(['content_value' => 'dQw4w9WgXcQ']);
+
+        $response = $this->get(route('home'));
+
+        $response
+            ->assertOk()
+            ->assertSee('youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0', false)
+            ->assertSee('youtube.com/watch?v=dQw4w9WgXcQ', false)
+            ->assertDontSee('zuEcnUWsWg0', false);
+    }
+
+    public function test_home_page_falls_back_to_the_default_video_when_hero_video_id_is_blank(): void
+    {
+        $this->seed(HomeContentSeeder::class);
+
+        HomeContent::query()
+            ->where('section_key', 'hero_video_id')
+            ->update(['content_value' => '']);
+
+        $response = $this->get(route('home'));
+
+        $response
+            ->assertOk()
+            ->assertSee('youtube-nocookie.com/embed/zuEcnUWsWg0?rel=0', false)
+            ->assertDontSee('youtube-nocookie.com/embed/?rel=0', false);
+    }
+
     public function test_home_page_renders_branding_navigation_and_typography_markup(): void
     {
         $response = $this->get(route('home'));
