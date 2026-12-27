@@ -9,6 +9,8 @@ export default {
         './vendor/livewire/livewire/src/Features/SupportPagination/views/*.blade.php',
     ],
 
+    darkMode: 'class',
+
     theme: {
         extend: {
             fontFamily: {

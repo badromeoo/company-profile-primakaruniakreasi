@@ -9,6 +9,10 @@ class HomeContentSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     *
+     * Seeding is additive: a row is only created when its section key does not
+     * exist yet, so re-running this seeder never overwrites content that has
+     * been edited through the admin panel.
      */
     public function run(): void
     {
@@ -80,6 +84,46 @@ class HomeContentSeeder extends Seeder
                 'group' => 'services',
             ],
             [
+                'section_key' => 'clients_title',
+                'content_value' => 'Our Clients',
+                'group' => 'clients',
+            ],
+            [
+                'section_key' => 'clients_text',
+                'content_value' => 'Kami dipercaya oleh instansi, UMKM, dan brand yang ingin tampil lebih profesional di dunia digital.',
+                'group' => 'clients',
+            ],
+            [
+                'section_key' => 'projects_title',
+                'content_value' => 'Projects',
+                'group' => 'projects',
+            ],
+            [
+                'section_key' => 'projects_text',
+                'content_value' => 'Sebagian proyek pilihan yang menunjukkan cara kami membantu klien mengubah ide menjadi hasil yang terukur.',
+                'group' => 'projects',
+            ],
+            [
+                'section_key' => 'blog_title',
+                'content_value' => 'Blog',
+                'group' => 'blog',
+            ],
+            [
+                'section_key' => 'blog_text',
+                'content_value' => 'Insight, tips, dan kabar terbaru seputar desain, teknologi, dan pertumbuhan bisnis digital.',
+                'group' => 'blog',
+            ],
+            [
+                'section_key' => 'faq_title',
+                'content_value' => 'FAQ',
+                'group' => 'faq',
+            ],
+            [
+                'section_key' => 'faq_text',
+                'content_value' => 'Jawaban atas pertanyaan yang paling sering kami terima soal proses, waktu pengerjaan, dan biaya.',
+                'group' => 'faq',
+            ],
+            [
                 'section_key' => 'cta_title',
                 'content_value' => 'Ready To Take Your Business Further?',
                 'group' => 'cta',
@@ -97,7 +141,7 @@ class HomeContentSeeder extends Seeder
         ];
 
         foreach ($contents as $content) {
-            HomeContent::updateOrCreate(
+            HomeContent::firstOrCreate(
                 ['section_key' => $content['section_key']],
                 [
                     'content_value' => $content['content_value'],
