@@ -10,7 +10,7 @@
 - `home.blade.php` membaca `hero_video_id` dari map `home_contents`; nilai kosong/absen fallback ke `zuEcnUWsWg0`. Embed `youtube-nocookie.com` dan tautan tonton memakai ID dinamis tanpa perubahan layout. TODO video dihapus.
 - Test: row seeder + total 25, update valid via Filament, penolakan ID invalid tanpa mengubah DB, pengosongan field, serta render ID kustom dan fallback video default di beranda.
 - Verifikasi: targeted `FilamentHomeContentTest` + `HomeControllerTest` + `HomeContentSeederTest` **19 tests / 104 assertions lulus**; full suite via `docker compose run --rm app php artisan test --compact` **80 tests / 353 assertions lulus**; Pint `--dirty` lulus; `npm run build` sukses (`app-D8QK9Jgr.css`, 26.92 kB). `git diff --check` bersih.
-- Belum dikerjakan: STEP 4 preview admin (opsional), Fase B/C CMS expanded, halaman detail. Perubahan STEP 3, setup Docker runtime, dan pembaruan Memory Bank belum di-commit.
+- Belum dikerjakan: STEP 4 preview admin (opsional), Fase B/C CMS expanded, halaman detail. Perubahan STEP 3 + Docker runtime sudah **committed @ `3bb66cf`** dan di-push ke `origin/feat-cms-home-content-video`; working tree bersih setelah sinkronisasi dokumen ini.
 
 ## Docker Web Runtime (2026-12-27) [existing]
 
@@ -78,13 +78,13 @@ Ringkasan; detail di `progress.md` dan `Memory.md`:
 
 ## 3. Status Git & Branch [existing] (diaudit 2026-12-27)
 
-- Branch aktif: `feat-cms-home-content-video` @ `691685e`, sama dengan lokal `develop`; `develop` 16 commit di depan `origin/develop` menurut ref lokal.
+- Branch aktif: `feat-cms-home-content-video` @ `3bb66cf`, sinkron dengan `origin/feat-cms-home-content-video`; branch dibuat dari lokal `develop` @ `691685e` (16 commit di depan `origin/develop`).
 - `feat-blog` @ `9aaa8f2` berisi pembaruan Memory Bank setelah audit (1 commit di depan `origin/feat-blog`).
 - Commit `3fc9a42` (`merge: feat-blog into develop`) menutup merge TAHAP 3; merge sudah selesai.
 - Commit `691685e` (`chore(ci): add docker-compose support for testing`) menambahkan `Dockerfile` dan `docker-compose.yml`; branch aktif dibuat dari commit ini.
 - Commit `edc2ddf` memuat 17 file finalisasi light-only, validasi post, optimasi gambar, test, dan Memory Bank.
 - Commit `2aa3e26` memuat Fase A STEP 1+2; commit `1a11ec9` memuat AI rules dan Memory Bank.
-- Working tree: implementasi Fase A STEP 3 (6 file) + pembaruan Memory Bank, belum di-commit. `.env`, `vendor/`, `node_modules`, build, SQLite, dan asset Filament tetap ignored.
+- Working tree bersih setelah commit fitur/Docker `3bb66cf` dan sinkronisasi Memory Bank ini. `.env`, `vendor/`, `node_modules`, build, SQLite, dan asset Filament tetap ignored. Perubahan formatting `public-layout.blade.php` yang merusak token class dibatalkan sebelum push; file kembali ke versi commit.
 
 ## 4. Keputusan & Pekerjaan Terbuka
 

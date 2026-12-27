@@ -61,8 +61,8 @@ Catatan versi `[unverified]` (historis): `symfony/html-sanitizer` dipin `^7.4` a
 
 ## 7. Git & Environment Agent [existing] (status Git diaudit 2026-12-27)
 
-- Branch aktif: `feat-cms-home-content-video` @ `691685e`, sama dengan lokal `develop`; `develop` 16 commit di depan `origin/develop` menurut ref lokal. `feat-blog` @ `9aaa8f2` sudah di-merge ke `develop` lewat `3fc9a42`, lalu dokumentasi Memory Bank masuk `9aaa8f2` dan konfigurasi Docker (`Dockerfile`, `docker-compose.yml`) masuk `691685e`.
-- `origin/feat-blog` = `edc2ddf`; `origin/develop` belum memuat rangkaian lokal terbaru. Working tree saat ini memuat implementasi Fase A STEP 3, setup Docker web runtime (`.dockerignore`, entrypoint, Dockerfile/Compose), dan pembaruan Memory Bank yang belum di-commit.
+- Branch aktif: `feat-cms-home-content-video` @ `3bb66cf`, sinkron dengan `origin/feat-cms-home-content-video`. Basis lokal `develop` tetap `691685e` (16 commit di depan `origin/develop`); `feat-blog` @ `9aaa8f2` sudah di-merge ke `develop` lewat `3fc9a42`. Konfigurasi Docker awal masuk `691685e`; commit `3bb66cf` memuat STEP 3, runtime Docker web, dan test.
+- `origin/feat-blog` = `edc2ddf`; `origin/develop` belum memuat rangkaian lokal terbaru. Working tree bersih setelah commit `3bb66cf` dan sinkronisasi Memory Bank.
 - Environment verifikasi: Docker Compose service `app` (PHP 8.4 Alpine, GD/EXIF/intl/zip/SQLite, asset Vite multi-stage, SQLite named volume) berjalan di `http://localhost:8000`; service `test` berprofile `testing` menjalankan full suite dengan SQLite in-memory. Node 24.15.0 + npm 11.12.1 tersedia di host.
 - Remote `origin`: GitHub `badromeoo/company-profile-primakaruniakreasi`.
 - Konvensi commit branch ini: `feat(blog): …`, `fix(blog): …`, `refactor(admin): …`.

@@ -77,7 +77,7 @@ Execution plan 4 STEP direview pengguna; Fase A saja (Fase B relational, Fase C 
 
 - `[existing]` Finalisasi light-only + validasi post + optimasi gambar (17 file) sudah committed @ `edc2ddf` dan tersedia di `origin/feat-blog`.
 - `[existing]` Dokumentasi Memory Bank sudah committed @ `9aaa8f2`; `feat-blog` sudah di-merge ke `develop` via `3fc9a42`; Docker Compose masuk `691685e`.
-- `[existing]` **Fase A STEP 3** — `hero_video_id` end-to-end + validasi TextInput selesai di branch `feat-cms-home-content-video`; belum di-commit.
+- `[existing]` **Fase A STEP 3** — `hero_video_id` end-to-end + validasi TextInput selesai di branch `feat-cms-home-content-video`, committed @ `3bb66cf` dan di-push ke `origin/feat-cms-home-content-video`.
 - `[planned]` **Fase A STEP 4** — preview admin (opsional).
 - `[planned]` **CMS expanded Fase B/C** — Clients, Projects, FAQ, Navigation; YouTube ID sudah selesai.
 - `[planned]` Halaman detail Services / Our Clients / Projects / About Us / FAQ.
